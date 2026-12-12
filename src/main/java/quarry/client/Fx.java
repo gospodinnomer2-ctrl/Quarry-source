@@ -357,7 +357,7 @@ public class Fx {
       matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)-yaw));
       Matrix4f matrix = matrices.peek().getPositionMatrix();
       VertexConsumer vc = consumers.getBuffer(RenderLayer.getEntityTranslucent(AURORA_TEXTURE));
-      vc.vertex(matrix, (float)-width/2, (float)-height/2, 0.0F).texture(0.0F, 1.0F).color(255,255,255,a).light(15728880);
+      vc.vertex(matrix, (float)-width/2, (float)-height/2, 0.0F).texture(0.0F, 1.0F).color(255,255,255,a).overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(15728880).normal(0.0F,0.0F,1.0F);
       vc.vertex(matrix, (float)-width/2, (float)height/2, 0.0F).texture(0.0F, 0.0F).color(255,255,255,a).light(15728880);
       vc.vertex(matrix, (float)width/2, (float)height/2, 0.0F).texture(1.0F, 0.0F).color(255,255,255,a).light(15728880);
       vc.vertex(matrix, (float)width/2, (float)-height/2, 0.0F).texture(1.0F, 1.0F).color(255,255,255,a).light(15728880);
