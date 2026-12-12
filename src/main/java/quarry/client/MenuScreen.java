@@ -77,6 +77,24 @@ public class MenuScreen extends Screen {
       }
    }
 
+
+   private static boolean glass() { return Config.get("glass_hud"); }
+
+   private static void panel(DrawContext ctx, int x, int y, int w, int h, int r, int fill, int border) {
+      if (glass()) Ui.glassPanel(ctx, x, y, w, h, r);
+      else Ui.panel(ctx, x, y, w, h, r, fill, border);
+   }
+
+   private void menuDraw(DrawContext ctx, String value, int x, int y, int color) {
+      if (glass()) Ui.glassText(ctx, this.textRenderer, value, x, y, false, 1.0F);
+      else Ui.draw(ctx, this.textRenderer, value, x, y, color, false);
+   }
+
+   private void menuText(DrawContext ctx, String value, int x, int y, int color, float scale, boolean bold) {
+      if (glass()) Ui.glassText(ctx, this.textRenderer, value, x, y, bold, scale);
+      else Ui.text(ctx, this.textRenderer, value, x, y, color, scale, bold, false);
+   }
+
    private void renderMenu(DrawContext ctx, int mouseX, int mouseY, float delta, float prog) {
       this.hits.clear();
       this.rows.clear();
@@ -96,8 +114,8 @@ public class MenuScreen extends Screen {
       ctx.getMatrices().translate((float)(-this.width) / 2.0F, (float)(-this.height) / 2.0F, 0.0F);
       int px = (this.width - 480) / 2;
       int py = (this.height - 300) / 2 - 24;
-      Ui.shadow(ctx, px, py, 480, 300, 18);
-      Ui.panel(ctx, px, py, 480, 300, 18, -266726896, -12899549);
+      if (!glass()) Ui.shadow(ctx, px, py, 480, 300, 18);
+      panel(ctx, px, py, 480, 300, 18, -266726896, -12899549);
       if (xmas && Config.setting("christmas", "garland") == 1) {
          this.garland(ctx, px, py);
       }
@@ -108,7 +126,7 @@ public class MenuScreen extends Screen {
          boolean sel = tab == i && page == 0 && this.query.isEmpty();
          String nm = TAB_RU[i];
          int w = Ui.width(this.textRenderer, nm, sel);
-         Ui.text(ctx, this.textRenderer, nm, tx, py + 20, sel ? -1 : -5202544, 1.0F, sel, false);
+         menuText(ctx, nm, tx, py + 20, sel ? -1 : -5202544, 1.0F, sel, false);
          if (sel) {
             Ui.rrect(ctx, tx, py + 32, w, 2, 1, acc);
          }
@@ -122,7 +140,7 @@ public class MenuScreen extends Screen {
          }, null, false));
          tx += w + 10;
          if (i < TAB_RU.length - 1) {
-            Ui.draw(ctx, this.textRenderer, "/", tx, py + 20, -9742260, false);
+            menuDraw(ctx, "/", tx, py + 20, -9742260, false);
             tx += Ui.w(this.textRenderer, "/") + 10;
          }
       }
@@ -207,7 +225,7 @@ public class MenuScreen extends Screen {
       int dh = 46;
       int dx = (this.width - dw) / 2;
       int dy = py + 300 + 14;
-      Ui.shadow(ctx, dx, dy, dw, dh, 18);
+      if (!glass()) Ui.shadow(ctx, dx, dy, dw, dh, 18);
       Ui.panel(ctx, dx, dy, dw, dh, 18, -266726896, -12899549);
       String[] dockIcons = new String[]{"gear", "palette"};
 
@@ -361,7 +379,7 @@ public class MenuScreen extends Screen {
             this.sy = py + 40;
          }
 
-         Ui.shadow(ctx, this.sx, this.sy, this.sw, this.sh, 14);
+         if (!glass()) Ui.shadow(ctx, this.sx, this.sy, this.sw, this.sh, 14);
          Ui.panel(ctx, this.sx, this.sy, this.sw, this.sh, 14, -266726896, -12899549);
          Ui.text(ctx, this.textRenderer, feat[2], this.sx + 16, this.sy + 14, -1, 1.1F, true, true);
          int ry = this.sy + 40;
