@@ -4,6 +4,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -23,6 +27,10 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.VertexRendering;
 import net.minecraft.util.hit.HitResult.Type;
@@ -51,8 +59,12 @@ public class Fx {
    private static double UY;
    private static double UZ;
    private static boolean wasGround = true;
+   private static final Identifier AURORA_TEXTURE = Identifier.of("quarry_client", "textures/sky/aurora");
+   private static boolean auroraTextureLoaded;
+   private static boolean auroraTextureFailed;
 
    public static void init() {
+      WorldRenderEvents.AFTER_SKY.register(Fx::renderSky);
       WorldRenderEvents.AFTER_ENTITIES.register(Fx::render);
    }
 
@@ -296,6 +308,62 @@ public class Fx {
       }
    }
 
+
+   private static void renderSky(WorldRenderContext ctx) {
+      MinecraftClient mc = MinecraftClient.getInstance();
+      if (mc.world == null || mc.player == null || (!Config.get("aurora") && !Config.get("sky_shaders"))) return;
+      if (!mc.world.getRegistryKey().getValue().getPath().equals("overworld")) return;
+      if (!mc.world.isSkyVisible(mc.player.getBlockPos())) return;
+      long day = mc.world.getTimeOfDay() % 24000L;
+      if (day < 12000L || day > 23500L) return;
+      float night = Math.min(1.0F, (day - 12000L) / 1200.0F);
+      float fade = Math.min(1.0F, (23500L - day) / 1200.0F);
+      float alpha = Math.max(0.0F, Math.min(night, fade));
+      float pitchFade = Math.max(0.0F, Math.min(1.0F, (55.0F - ctx.camera().getPitch()) / 28.0F));
+      alpha *= pitchFade;
+      if (alpha < 0.02F) return;
+
+      if (!auroraTextureLoaded && !auroraTextureFailed) {
+         try (InputStream in = Fx.class.getResourceAsStream("/assets/quarry_client/sky/aurora.jpg.b64")) {
+            if (in == null) throw new IllegalStateException("Aurora texture resource missing");
+            byte[] encoded = in.readAllBytes();
+            byte[] jpeg = Base64.getDecoder().decode(new String(encoded, StandardCharsets.UTF_8).trim());
+            NativeImage image = NativeImage.read(new ByteArrayInputStream(jpeg));
+            mc.getTextureManager().registerTexture(AURORA_TEXTURE, new NativeImageBackedTexture(image));
+            auroraTextureLoaded = true;
+         } catch (Exception ex) {
+            auroraTextureFailed = true;
+            return;
+         }
+      }
+      if (!auroraTextureLoaded) return;
+      VertexConsumerProvider consumers = ctx.consumers();
+      MatrixStack matrices = ctx.matrixStack();
+      if (consumers == null || matrices == null) return;
+
+      Vec3d cam = ctx.camera().getPos();
+      double yaw = Math.toRadians(ctx.camera().getYaw());
+      double fx = -Math.sin(yaw);
+      double fz = Math.cos(yaw);
+      double distance = 150.0;
+      double cx = fx * distance;
+      double cy = 43.0;
+      double cz = fz * distance;
+      double width = 310.0;
+      double height = width * 9.0 / 16.0;
+      int a = Math.round(245.0F * alpha);
+      matrices.push();
+      matrices.translate(cx, cy, cz);
+      matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)-yaw));
+      Matrix4f matrix = matrices.peek().getPositionMatrix();
+      VertexConsumer vc = consumers.getBuffer(RenderLayer.getEntityTranslucent(AURORA_TEXTURE));
+      vc.vertex(matrix, (float)-width/2, (float)-height/2, 0.0F).texture(0.0F, 1.0F).color(255,255,255,a).light(15728880);
+      vc.vertex(matrix, (float)-width/2, (float)height/2, 0.0F).texture(0.0F, 0.0F).color(255,255,255,a).light(15728880);
+      vc.vertex(matrix, (float)width/2, (float)height/2, 0.0F).texture(1.0F, 0.0F).color(255,255,255,a).light(15728880);
+      vc.vertex(matrix, (float)width/2, (float)-height/2, 0.0F).texture(1.0F, 1.0F).color(255,255,255,a).light(15728880);
+      matrices.pop();
+   }
+
    private static void render(WorldRenderContext ctx) {
       MinecraftClient mc = MinecraftClient.getInstance();
       if (mc.world != null && mc.player != null) {
@@ -351,7 +419,7 @@ public class Fx {
                         double fade = Math.min(1.0, age * 7.0) * Math.min(1.0, (1.0 - age) * 4.0);
                         double pulse = 0.78 + 0.22 * Math.sin(age * 18.0 + a[9]);
                         disc(a[0] + a[3] * age - cam.x, a[1] + a[4] * age - cam.y, a[2] + a[5] * age - cam.z,
-                           a[9] * (0.72 + 0.28 * pulse), (int)a[8], (float)(fade * pulse * 0.82));
+                           a[9] * (a[8] == 0x65F5C4 ? 3.8 : 2.7) * (0.72 + 0.28 * pulse), (int)a[8], (float)(fade * pulse * 0.9));
                      }
                   }
                }
@@ -598,8 +666,8 @@ public class Fx {
 
    private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
                                     double vx, double vy, double vz, long life, double size, int interval) {
-      if (mc.world.getTime() % interval != 0L || AMBIENT.size() > 260) return;
-      int amount = Math.max(1, Math.min(5, density));
+      if (mc.world.getTime() % interval != 0L || AMBIENT.size() > 340) return;
+      int amount = Math.max(1, Math.min(8, density * 2));
       for (int i = 0; i < amount && AMBIENT.size() < 280; i++) {
          double angle = mc.world.getRandom().nextDouble() * Math.PI * 2.0;
          double radius = 5.0 + mc.world.getRandom().nextDouble() * 18.0;
