@@ -119,6 +119,7 @@ public class Config {
       {
             "Interface",
             "hud_fps",
+      "aurora",
             "FPS",
             "\u0421\u0447\u0451\u0442\u0447\u0438\u043a \u043a\u0430\u0434\u0440\u043e\u0432 \u0441\u0432\u0435\u0440\u0445\u0443 \u044d\u043a\u0440\u0430\u043d\u0430"
       },
