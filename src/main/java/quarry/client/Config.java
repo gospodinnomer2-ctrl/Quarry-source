@@ -426,6 +426,14 @@ public class Config {
             "Nether Embers",
             "Угольки в Нижнем мире"
       },
+      {"Visuals", "prism_sparks", "Prism Sparks", "Цветные призматические искры вокруг игрока"},
+      {"Visuals", "starfall", "Starfall", "Мягкие светящиеся звёздные частицы ночью"},
+      {"Visuals", "bloom_motes", "Bloom Motes", "Небольшие светящиеся пылинки с эффектом свечения"},
+      {"Visuals", "leaf_drift", "Leaf Drift", "Медленно падающие листья в обычном мире"},
+      {"Visuals", "ocean_glints", "Ocean Glints", "Бирюзовые блики рядом с водой"},
+      {"Visuals", "ember_rings", "Ember Rings", "Тёплые искры в Нижнем мире"},
+      {"Visuals", "cloud_wisps", "Cloud Wisps", "Лёгкие небесные частицы высоко над землёй"},
+      {"Visuals", "crystal_shards", "Crystal Shards", "Холодные кристальные частицы в пещерах"},
       {
             "Helper",
             "autoswap",
