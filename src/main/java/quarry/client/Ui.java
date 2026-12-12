@@ -229,7 +229,9 @@ public class Ui {
       for (int i = 0; i < total; i++) {
          String ch = s.substring(i, i + 1);
          float t = total <= 1 ? 0.5F : (float)i / (float)(total - 1);
-         int color = lerp(0xF2FFFFFF, 0xD5DDFBFF, t);
+         // Smooth, translucent ice-blue gradient: bright enough for readability without a hard shadow.
+         t = t * t * (3.0F - 2.0F * t);
+         int color = lerp(0xEAFBFFFF, 0xD0C9E9FF, t);
          c.drawText(f, comp(ch, bold), at, 0, color, false);
          at += f.getWidth(comp(ch, bold));
       }
