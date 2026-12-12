@@ -64,7 +64,7 @@ public class Fx {
    private static boolean auroraTextureFailed;
 
    public static void init() {
-      WorldRenderEvents.AFTER_SKY.register(Fx::renderSky);
+      WorldRenderEvents.BEFORE_ENTITIES.register(Fx::renderSky);
       WorldRenderEvents.AFTER_ENTITIES.register(Fx::render);
    }
 
