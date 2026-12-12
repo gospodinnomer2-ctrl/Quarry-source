@@ -686,18 +686,18 @@ public class Fx {
       if (Config.get("moon_glow") && night) spawnAmbient(mc, p, 0xB8D8FF, Config.setting("moon_glow", "intensity"), 18.0, 27.0, 0.0, 0.0, 0.0, 8000L, 0.16, 3);
       if (Config.get("sunset_colors") && (day > 11000L && day < 14000L || day > 22000L)) spawnAmbient(mc, p, 0xFFB36B, Config.setting("sunset_colors", "intensity"), 5.0, 12.0, 0.0, 0.012, 0.0, 5000L, 0.14, 2);
       if (Config.get("nether_embers") && nether) spawnAmbient(mc, p, 0xFF7438, Config.setting("nether_embers", "density"), 0.2, 4.0, 0.0, 0.035, 0.0, 3800L, 0.17, 3);
-      if (Config.get("prism_sparks")) spawnAmbient(mc, p, 0xA98BFF, 2, 0.4, 3.2, 0.0, 0.018, 0.0, 4200L, 0.14, 3);
-      if (Config.get("starfall") && night && tick % 9L == 0L) spawnAmbient(mc, p, 0xE8F4FF, 1, 18.0, 27.0, -0.06, -0.018, 0.02, 2100L, 0.13, 1);
-      if (Config.get("bloom_motes")) spawnAmbient(mc, p, 0xFFB7E8, 1, 0.5, 3.5, 0.0, 0.012, 0.0, 4600L, 0.16, 4);
-      if (Config.get("leaf_drift") && !nether) spawnAmbient(mc, p, 0xA8D878, 1, 2.0, 8.0, 0.0, -0.022, 0.0, 6000L, 0.19, 5);
-      if (Config.get("ocean_glints") && mc.world.getBlockState(p.getBlockPos()).getFluidState().isStill()) spawnAmbient(mc, p, 0x55E8E0, 2, 0.0, 1.8, 0.0, 0.004, 0.0, 3000L, 0.12, 2);
-      if (Config.get("ember_rings") && nether) spawnAmbient(mc, p, 0xFF8A4D, 2, 0.3, 3.5, 0.0, 0.028, 0.0, 3300L, 0.18, 3);
-      if (Config.get("cloud_wisps")) spawnAmbient(mc, p, 0xD5E9FF, 1, 22.0, 30.0, 0.0, 0.003, 0.0, 7200L, 0.20, 6);
-      if (Config.get("crystal_shards") && mc.world.getBlockState(p.getBlockPos()).isAir() && p.getY() < 48.0) spawnAmbient(mc, p, 0x8FEAFF, 1, 0.2, 3.0, 0.0, 0.014, 0.0, 3800L, 0.15, 4);
+      if (Config.get("prism_sparks")) spawnAmbient(mc, p, 0xA98BFF, 2, 0.4, 3.2, 0.0, 0.018, 0.0, 4200L, 0.14, 3, 1);
+      if (Config.get("starfall") && night && tick % 9L == 0L) spawnAmbient(mc, p, 0xE8F4FF, 1, 18.0, 27.0, -0.06, -0.018, 0.02, 2100L, 0.13, 1, 2);
+      if (Config.get("bloom_motes")) spawnAmbient(mc, p, 0xFFB7E8, 1, 0.5, 3.5, 0.0, 0.012, 0.0, 4600L, 0.16, 4, 3);
+      if (Config.get("leaf_drift") && !nether) spawnAmbient(mc, p, 0xA8D878, 1, 2.0, 8.0, 0.0, -0.022, 0.0, 6000L, 0.19, 5, 4);
+      if (Config.get("ocean_glints") && mc.world.getBlockState(p.getBlockPos()).getFluidState().isStill()) spawnAmbient(mc, p, 0x55E8E0, 2, 0.0, 1.8, 0.0, 0.004, 0.0, 3000L, 0.12, 2, 5);
+      if (Config.get("ember_rings") && nether) spawnAmbient(mc, p, 0xFF8A4D, 2, 0.3, 3.5, 0.0, 0.028, 0.0, 3300L, 0.18, 3, 6);
+      if (Config.get("cloud_wisps")) spawnAmbient(mc, p, 0xD5E9FF, 1, 22.0, 30.0, 0.0, 0.003, 0.0, 7200L, 0.20, 6, 7);
+      if (Config.get("crystal_shards") && mc.world.getBlockState(p.getBlockPos()).isAir() && p.getY() < 48.0) spawnAmbient(mc, p, 0x8FEAFF, 1, 0.2, 3.0, 0.0, 0.014, 0.0, 3800L, 0.15, 4, 8);
    }
 
    private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
-                                    double vx, double vy, double vz, long life, double size, int interval) {
+                                    double vx, double vy, double vz, long life, double size, int interval, int kind) {
       if (mc.world.getTime() % interval != 0L || AMBIENT.size() > 340) return;
       int amount = Math.max(1, Math.min(8, density * 2));
       for (int i = 0; i < amount && AMBIENT.size() < 280; i++) {
@@ -710,7 +710,7 @@ public class Fx {
          double jz = vz == 0.0 ? (mc.world.getRandom().nextDouble() - 0.5) * 0.025 : vz;
          double jy = vy + (mc.world.getRandom().nextDouble() - 0.5) * 0.018;
          AMBIENT.add(new double[]{x, y, z, jx, jy, jz, (double)System.currentTimeMillis(), (double)life,
-            (double)color, size * (0.7 + mc.world.getRandom().nextDouble() * 0.6)});
+            (double)color, size * (0.7 + mc.world.getRandom().nextDouble() * 0.6), (double)kind});
       }
    }
 
