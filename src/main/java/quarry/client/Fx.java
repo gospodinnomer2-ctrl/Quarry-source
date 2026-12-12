@@ -4,10 +4,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -27,9 +23,6 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.VertexRendering;
@@ -50,7 +43,6 @@ public class Fx {
    private static double kh = 1.8;
    public static int kills = 0;
    private static final List<Fx.Item> ITEMS = new ArrayList<>();
-   private static final List<double[]> AMBIENT = new ArrayList<>();
    private static final ArrayDeque<double[]> TRAIL = new ArrayDeque<>();
    private static final List<double[]> CIRCLES = new ArrayList<>();
    private static double RX;
@@ -59,9 +51,6 @@ public class Fx {
    private static double UY;
    private static double UZ;
    private static boolean wasGround = true;
-   private static final Identifier AURORA_TEXTURE = Identifier.of("quarry_client", "textures/sky/aurora");
-   private static boolean auroraTextureLoaded;
-   private static boolean auroraTextureFailed;
 
    public static void init() {
       WorldRenderEvents.AFTER_ENTITIES.register(Fx::render);
@@ -573,194 +562,6 @@ public class Fx {
       }
    }
 
-
-   private static void ambientTick(MinecraftClient mc, ClientPlayerEntity p) {
-      long tick = mc.world.getTime();
-      boolean nether = mc.world.getRegistryKey().getValue().getPath().equals("the_nether");
-      long day = mc.world.getTimeOfDay() % 24000L;
-      boolean night = day > 13000L && day < 23000L;
-      if (Config.get("world_particles")) spawnAmbient(mc, p, 0x66D9FF, Config.setting("world_particles", "density"), 1.0, 3.2, 0.0, 1.8, 0.12, 5200L, 0.16, 2);
-      if (Config.get("sky_shaders")) spawnAmbient(mc, p, 0xDDEBFF, Config.setting("sky_shaders", "intensity"), 16.0, 28.0, 0.0, 0.0, 0.0, 9000L, 0.035, 2);
-      if (Config.get("aurora") && night) spawnAmbient(mc, p, 0x65F5C4, Config.setting("aurora", "intensity"), 20.0, 29.0, 0.0, 0.02, 0.0, 7600L, 0.085, 5);
-      if (Config.get("shooting_stars") && night && tick % Math.max(12, 72 / Config.setting("shooting_stars", "frequency")) == 0L)
-         spawnAmbient(mc, p, 0xFFFFFF, 1, 22.0, 30.0, -0.12, -0.035, 0.02, 1500L, 0.12, 1);
-      if (Config.get("fireflies") && !nether) spawnAmbient(mc, p, 0xB9FF72, Config.setting("fireflies", "density"), 0.2, 2.8, 0.0, 0.025, 0.0, 5200L, 0.18, 3);
-      if (Config.get("ambient_dust")) spawnAmbient(mc, p, 0xC7D5E2, Config.setting("ambient_dust", "density"), 0.8, 3.8, 0.0, 0.008, 0.0, 6500L, 0.11, 2);
-      if (Config.get("falling_petals") && !nether) spawnAmbient(mc, p, 0xFF9FCB, Config.setting("falling_petals", "density"), 2.0, 8.0, 0.0, -0.045, 0.0, 5800L, 0.19, 3);
-      if (Config.get("moon_glow") && night) spawnAmbient(mc, p, 0xB8D8FF, Config.setting("moon_glow", "intensity"), 18.0, 27.0, 0.0, 0.0, 0.0, 8000L, 0.16, 3);
-      if (Config.get("sunset_colors") && (day > 11000L && day < 14000L || day > 22000L)) spawnAmbient(mc, p, 0xFFB36B, Config.setting("sunset_colors", "intensity"), 5.0, 12.0, 0.0, 0.012, 0.0, 5000L, 0.14, 2);
-      if (Config.get("nether_embers") && nether) spawnAmbient(mc, p, 0xFF7438, Config.setting("nether_embers", "density"), 0.2, 4.0, 0.0, 0.035, 0.0, 3800L, 0.17, 3);
-      if (Config.get("prism_sparks")) spawnAmbient(mc, p, 0xA98BFF, 2, 0.4, 3.2, 0.0, 0.018, 0.0, 4200L, 0.14, 3, 1);
-      if (Config.get("starfall") && night && tick % 9L == 0L) spawnAmbient(mc, p, 0xE8F4FF, 1, 18.0, 27.0, -0.06, -0.018, 0.02, 2100L, 0.13, 1, 2);
-      if (Config.get("bloom_motes")) spawnAmbient(mc, p, 0xFFB7E8, 1, 0.5, 3.5, 0.0, 0.012, 0.0, 4600L, 0.16, 4, 3);
-      if (Config.get("leaf_drift") && !nether) spawnAmbient(mc, p, 0xA8D878, 1, 2.0, 8.0, 0.0, -0.022, 0.0, 6000L, 0.19, 5, 4);
-      if (Config.get("ocean_glints") && mc.world.getBlockState(p.getBlockPos()).getFluidState().isStill()) spawnAmbient(mc, p, 0x55E8E0, 2, 0.0, 1.8, 0.0, 0.004, 0.0, 3000L, 0.12, 2, 5);
-      if (Config.get("ember_rings") && nether) spawnAmbient(mc, p, 0xFF8A4D, 2, 0.3, 3.5, 0.0, 0.028, 0.0, 3300L, 0.18, 3, 6);
-      if (Config.get("cloud_wisps")) spawnAmbient(mc, p, 0xD5E9FF, 1, 22.0, 30.0, 0.0, 0.003, 0.0, 7200L, 0.20, 6, 7);
-      if (Config.get("crystal_shards") && mc.world.getBlockState(p.getBlockPos()).isAir() && p.getY() < 48.0) spawnAmbient(mc, p, 0x8FEAFF, 1, 0.2, 3.0, 0.0, 0.014, 0.0, 3800L, 0.15, 4, 8);
-      if (Config.get("orbiting_orbs") && tick % 3L == 0L) spawnAmbient(mc, p, 0x72D8FF, 1, 0.8, 2.2, 0.0, 0.0, 0.0, 5200L, 0.16, 3, 9);
-      if (Config.get("rune_glyphs") && tick % 11L == 0L) spawnAmbient(mc, p, 0xB89CFF, 1, 1.0, 3.0, 0.0, 0.006, 0.0, 4400L, 0.22, 7, 10);
-      if (Config.get("water_ripples") && mc.world.getBlockState(p.getBlockPos()).getFluidState().isStill()) spawnAmbient(mc, p, 0x55DCEB, 1, -0.2, 0.25, 0.0, 0.0, 0.0, 1900L, 0.32, 5, 11);
-      if (Config.get("meteor_trails") && night && tick % 55L == 0L) spawnAmbient(mc, p, 0xFFF0C8, 1, 17.0, 25.0, -0.22, -0.055, 0.06, 2300L, 0.17, 1, 12);
-      if (Config.get("frost_crystals") && !nether && tick % 5L == 0L) spawnAmbient(mc, p, 0xB9EEFF, 1, 0.2, 2.8, 0.0, 0.008, 0.0, 5000L, 0.18, 5, 13);
-      if (Config.get("solar_halo") && !night) spawnAmbient(mc, p, 0xFFE3A1, 1, 15.0, 24.0, 0.0, 0.0, 0.0, 6100L, 0.24, 7, 14);
-   }
-
-   private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
-                                     double vx, double vy, double vz, long life, double size, int interval) {
-      spawnAmbient(mc, p, color, density, minY, maxY, vx, vy, vz, life, size, interval, 0);
-   }
-
-   private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
-                                    double vx, double vy, double vz, long life, double size, int interval, int kind) {
-      if (mc.world.getTime() % interval != 0L || AMBIENT.size() > 340) return;
-      int amount = Math.max(1, Math.min(8, density * 2));
-      for (int i = 0; i < amount && AMBIENT.size() < 280; i++) {
-         double angle = mc.world.getRandom().nextDouble() * Math.PI * 2.0;
-         double radius = 5.0 + mc.world.getRandom().nextDouble() * 18.0;
-         double x = p.getX() + Math.cos(angle) * radius;
-         double z = p.getZ() + Math.sin(angle) * radius;
-         double y = p.getY() + minY + mc.world.getRandom().nextDouble() * Math.max(0.1, maxY - minY);
-         double jx = vx == 0.0 ? (mc.world.getRandom().nextDouble() - 0.5) * 0.025 : vx;
-         double jz = vz == 0.0 ? (mc.world.getRandom().nextDouble() - 0.5) * 0.025 : vz;
-         double jy = vy + (mc.world.getRandom().nextDouble() - 0.5) * 0.018;
-         AMBIENT.add(new double[]{x, y, z, jx, jy, jz, (double)System.currentTimeMillis(), (double)life,
-            (double)color, size * (0.7 + mc.world.getRandom().nextDouble() * 0.6), (double)kind});
-      }
-   }
-
-   /** Renders each ambient module with its own silhouette and motion language. */
-   private static void ambientShape(double x, double y, double z, double size, int color, float alpha,
-                                    int kind, double age, double vx, double vy, double vz, double time) {
-      switch (kind) {
-         case 1 -> {
-            disc(x, y, z, size * 0.72, color, alpha);
-            billboardCross(x, y, z, size * 2.2, color, alpha * 0.82F);
-         }
-         case 2 -> {
-            disc(x, y, z, size * 0.55, color, alpha);
-            for (int i = 1; i <= 3; i++) {
-               double f = i * 0.16;
-               disc(x - vx * f, y - vy * f, z - vz * f, size * (0.48 - i * 0.09),
-                  color, alpha * (1.0F - i * 0.22F));
-            }
-         }
-         case 3 -> {
-            disc(x, y, z, size * 0.9, color, alpha * 0.8F);
-            simpleRing(x, y - size * 0.12, z, size * (1.25 + age * 0.5), color, alpha * 0.45F);
-         }
-         case 4 -> {
-            billboardDiamond(x, y, z, size * 1.8, color, alpha);
-            billboardBar(x, y, z, size * 1.1, size * 0.10, color, alpha * 0.7F);
-         }
-         case 5 -> simpleRing(x, y - 0.12, z, size * (1.1 + age * 1.8), color, alpha * 0.78F);
-         case 6 -> {
-            simpleRing(x, y, z, size * (1.1 + age * 0.7), color, alpha * 0.8F);
-            disc(x, y, z, size * 0.52, color, alpha * 0.55F);
-            disc(x + size * 0.7, y + size * 0.4, z, size * 0.28, color, alpha * 0.7F);
-         }
-         case 7 -> {
-            disc(x - RX * size * 0.8, y - UY * size * 0.8, z - RZ * size * 0.8, size * 1.15, color, alpha * 0.52F);
-            disc(x, y, z, size * 1.3, color, alpha * 0.58F);
-            disc(x + RX * size * 0.8, y + UY * size * 0.8, z + RZ * size * 0.8, size * 1.05, color, alpha * 0.48F);
-         }
-         case 8 -> {
-            billboardDiamond(x, y, z, size * 1.9, color, alpha);
-            billboardDiamond(x + RX * size * 0.22, y + UY * size * 0.22, z + RZ * size * 0.22,
-               size * 0.75, 0xE8FAFF, alpha * 0.82F);
-         }
-         case 9 -> {
-            double phase = time * 1.8 + age * 6.283;
-            for (int i = 0; i < 3; i++) {
-               double a = phase + i * Math.PI * 2.0 / 3.0;
-               disc(x + Math.cos(a) * size * 1.8, y + Math.sin(a * 1.4) * size * 0.55,
-                  z + Math.sin(a) * size * 1.8, size * 0.48, color, alpha * 0.9F);
-            }
-            disc(x, y, z, size * 0.28, 0xFFFFFF, alpha * 0.55F);
-         }
-         case 10 -> {
-            billboardDiamond(x, y, z, size * 1.55, color, alpha);
-            billboardCross(x, y, z, size * 0.85, color, alpha * 0.85F);
-            simpleRing(x, y, z, size * 1.85, color, alpha * 0.35F);
-         }
-         case 11 -> {
-            simpleRing(x, y, z, size * (0.8 + age * 2.8), color, alpha * 0.9F);
-            simpleRing(x, y, z, size * (0.35 + age * 1.8), color, alpha * 0.45F);
-         }
-         case 12 -> {
-            billboardBar(x, y, z, size * 2.8, size * 0.075, color, alpha);
-            for (int i = 1; i <= 4; i++) {
-               double f = i * 0.22;
-               disc(x - vx * f, y - vy * f, z - vz * f, size * (0.48 - i * 0.075),
-                  color, alpha * (1.0F - i * 0.18F));
-            }
-         }
-         case 13 -> {
-            billboardDiamond(x, y, z, size * 1.8, color, alpha);
-            billboardDiamond(x + RX * size * 0.5, y + UY * size * 0.5, z + RZ * size * 0.5,
-               size * 0.7, 0xEAFBFF, alpha * 0.7F);
-            billboardCross(x, y, z, size * 0.55, color, alpha * 0.5F);
-         }
-         case 14 -> {
-            simpleRing(x, y, z, size * (1.1 + age * 0.4), color, alpha * 0.6F);
-            billboardCross(x, y, z, size * 1.9, color, alpha * 0.28F);
-            disc(x, y, z, size * 0.7, 0xFFF6D8, alpha * 0.55F);
-         }
-         default -> disc(x, y, z, size * 2.4, color, alpha);
-      }
-   }
-
-   private static void simpleRing(double x, double y, double z, double radius, int color, float alpha) {
-      if (alpha < 0.004F) return;
-      int a = Math.round(Math.min(1.0F, alpha) * 255.0F);
-      ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
-         int segments = 18;
-         double half = Math.max(0.012, radius * 0.075);
-         for (int i = 0; i < segments; i++) {
-            double a0 = Math.PI * 2.0 * i / segments;
-            double a1 = Math.PI * 2.0 * (i + 1) / segments;
-            quad(vc, m,
-               x + Math.cos(a0) * (radius - half), y, z + Math.sin(a0) * (radius - half),
-               x + Math.cos(a0) * (radius + half), y, z + Math.sin(a0) * (radius + half),
-               x + Math.cos(a1) * (radius + half), y, z + Math.sin(a1) * (radius + half),
-               x + Math.cos(a1) * (radius - half), y, z + Math.sin(a1) * (radius - half),
-               color, color, color, color, 0, a, a, 0);
-         }
-      }));
-   }
-
-   private static void billboardDiamond(double x, double y, double z, double size, int color, float alpha) {
-      if (alpha < 0.004F) return;
-      int a = Math.round(Math.min(1.0F, alpha) * 255.0F);
-      ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
-         quad(vc, m,
-            x + UX * size, y + UY * size, z + UZ * size,
-            x + RX * size, y, z + RZ * size,
-            x - UX * size, y - UY * size, z - UZ * size,
-            x - RX * size, y, z - RZ * size,
-            color, color, color, color, a, a, a, a);
-      }));
-   }
-
-   private static void billboardCross(double x, double y, double z, double size, int color, float alpha) {
-      billboardBar(x, y, z, size, size * 0.10, color, alpha);
-      billboardBar(x, y, z, size * 0.10, size, color, alpha);
-   }
-
-   private static void billboardBar(double x, double y, double z, double length, double width, int color, float alpha) {
-      if (alpha < 0.004F) return;
-      int a = Math.round(Math.min(1.0F, alpha) * 255.0F);
-      ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
-         double ux = UX * width, uy = UY * width, uz = UZ * width;
-         double rx = RX * length, rz = RZ * length;
-         quad(vc, m,
-            x - rx - ux, y - uy, z - rz - uz,
-            x + rx - ux, y - uy, z + rz - uz,
-            x + rx + ux, y + uy, z + rz + uz,
-            x - rx + ux, y + uy, z - rz + uz,
-            color, color, color, color, a, a, a, a);
-      }));
-   }
 
    private static void ribbon(MinecraftClient mc, Vec3d cam, float pt, double time) {
       int mode = trailType() == 1 ? 1 : 0;
