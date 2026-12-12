@@ -858,6 +858,7 @@ public class Hud {
    private static final class Stack {
       float y;
       final boolean right;
+      int column = 0;
 
       Stack(float y, boolean right) {
          this.y = y;
@@ -885,7 +886,8 @@ public class Hud {
                   py = (int)Math.round(f[1]);
                } else {
                   int slide = Math.round((1.0F - p) * 16.0F);
-                  px = this.right ? Hud.SW - ws - 6 + slide : 6 - slide;
+                  int colOffset = this.column * 132;
+                  px = this.right ? Hud.SW - ws - 6 - colOffset + slide : 6 + colOffset - slide;
                   py = Math.round(this.y);
                }
 
@@ -905,7 +907,11 @@ public class Hud {
                Ui.GA = 1.0F;
                Hud.end();
                if (f == null) {
-                  this.y += 20.0F * p * sc;
+                  this.y += 19.0F * p * sc;
+                  if (this.y + 20.0F > Hud.SH - 5) {
+                     this.column++;
+                     this.y = 6.0F;
+                  }
                }
             }
          }
