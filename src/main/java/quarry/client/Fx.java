@@ -298,6 +298,58 @@ public class Fx {
 
    public static boolean shouldReplaceVanillaSky() { return false; }
 
+
+   private static int targetEspColor(int mode, double u, double time, LivingEntity target) {
+      int n = Config.THEME_NAMES.length;
+      if (mode == 0) {
+         float wave = (float)(0.5 + 0.5 * Math.sin(u * Math.PI * 2.0 + time * 1.7));
+         return Ui.lerp(Config.accent(), Config.accent2(), wave);
+      }
+      if (mode >= 1 && mode <= n) {
+         float wave = (float)(0.5 + 0.5 * Math.sin(u * Math.PI * 2.0 + time * 1.45));
+         return Ui.lerp(Config.THEME_COLORS[mode - 1], Config.THEME_COLORS2[mode - 1], wave);
+      }
+      if (mode == n + 1) return 0xFFFFFFFF;
+      if (mode == n + 2) return hsv((float)(u + time * 0.16), 0.76F, 1.0F);
+      float hp = Math.max(0.0F, Math.min(1.0F, target.getHealth() / Math.max(1.0F, target.getMaxHealth())));
+      return Ui.lerp(0xFFFF4D67, 0xFF63F2B0, hp);
+   }
+
+   private static void renderPrizraki(LivingEntity target, Vec3d cam, float pt, double time) {
+      double x = MathHelper.lerp((double)pt, target.prevX, target.getX()) - cam.x;
+      double y = MathHelper.lerp((double)pt, target.prevY, target.getY()) - cam.y;
+      double z = MathHelper.lerp((double)pt, target.prevZ, target.getZ()) - cam.z;
+      double h = target.getHeight();
+      double scale = (double)Config.setting("target_esp", "size") / 10.0;
+      double speed = 0.55 + (double)Config.setting("target_esp", "speed") * 0.12;
+      double orbit = 0.48 * scale + 0.06 * Math.sin(time * 1.8);
+      int mode = Config.setting("target_esp", "color");
+
+      for (int i = 0; i < 4; i++) {
+         double angle = time * speed + (double)i * Math.PI * 0.5;
+         double bob = Math.sin(time * 2.0 + (double)i * 1.7) * 0.10 * scale;
+         double gx = x + Math.cos(angle) * orbit;
+         double gz = z + Math.sin(angle) * orbit;
+         double gy = y + h * (i % 2 == 0 ? 0.28 : 0.70) + bob;
+         int head = targetEspColor(mode, (double)i / 4.0, time, target);
+         disc(gx, gy, gz, 0.235 * scale, head, 0.22F);
+         disc(gx, gy + 0.025 * scale, gz, 0.155 * scale, head, 0.96F);
+         for (int j = 1; j <= 4; j++) {
+            double drift = Math.sin(time * 2.8 + (double)i * 1.9 + (double)j * 0.72) * 0.055 * scale;
+            double tailY = gy - (double)j * 0.105 * scale;
+            int tail = targetEspColor(mode, (double)i / 4.0 + (double)j * 0.075, time, target);
+            double radius = (0.145 - (double)j * 0.018) * scale;
+            disc(gx + drift, tailY, gz - drift * 0.55, radius, tail, 0.82F - (float)j * 0.12F);
+         }
+         disc(gx - 0.115 * scale, gy - 0.035 * scale, gz, 0.065 * scale, head, 0.72F);
+         disc(gx + 0.115 * scale, gy - 0.035 * scale, gz, 0.065 * scale, head, 0.72F);
+      }
+      int ringMode = mode == Config.THEME_NAMES.length + 2 ? 1 : 0;
+      circle(x, y + 0.035, z, 0.54 * scale, 0.025 * scale, 0.76F, ringMode, time);
+      circle(x, y + h - 0.035, z, 0.54 * scale, 0.025 * scale, 0.76F, ringMode, time + 0.55);
+      circle(x, y + h * 0.5, z, 0.63 * scale, 0.012 * scale, 0.34F, ringMode, time + 1.1);
+   }
+
    private static void render(WorldRenderContext ctx) {
       MinecraftClient mc = MinecraftClient.getInstance();
       if (mc.world != null && mc.player != null) {
@@ -325,7 +377,11 @@ public class Fx {
             boolean outline = bhr != null && Config.get("blockoutline");
             boolean bursts = !KILLS.isEmpty() && Config.get("killfx");
             boolean hitsOn = !HITS.isEmpty() && Config.get("hit_fx");
-            if (circles || ribbon || sparks || outline || bursts || hitsOn) {
+            LivingEntity espTarget = Combat.target;
+            boolean ghosts = Config.get("target_esp") && Config.setting("target_esp", "style") == 0
+               && espTarget != null && espTarget.isAlive() && espTarget != mc.player
+               && espTarget.getWorld() == mc.world && mc.player.squaredDistanceTo(espTarget) <= 64.0 * 64.0;
+            if (circles || ribbon || sparks || outline || bursts || hitsOn || ghosts) {
                Vec3d cam = ctx.camera().getPos();
                float pt = mc.getRenderTickCounter().getTickDelta(false);
                double time = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
@@ -340,6 +396,7 @@ public class Fx {
                UY = RZ * lx - RX * lz;
                UZ = RX * ly;
                ITEMS.clear();
+               if (ghosts) renderPrizraki(espTarget, cam, pt, time);
                if (circles) {
                   int mode = Config.setting("jumpcircles", "color");
                   double size = (double)Config.setting("jumpcircles", "size") / 10.0;
