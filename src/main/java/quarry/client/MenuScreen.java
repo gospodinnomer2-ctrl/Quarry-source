@@ -148,7 +148,7 @@ public class MenuScreen extends Screen {
       int sbx = px + 480 - 176;
       int sby = py + 11;
       int sbw = 156;
-      Ui.panel(ctx, sbx, sby, sbw, 24, 12, -14411500, this.searching ? acc : -12899549);
+      panel(ctx, sbx, sby, sbw, 24, 12, -14411500, this.searching ? acc : -12899549);
       Ui.glyph(ctx, "search", sbx + 9, sby + 7, 10, -5202544);
       boolean caret = this.searching && System.currentTimeMillis() / 500L % 2L == 0L;
       if (this.query.isEmpty() && !this.searching) {
@@ -172,7 +172,7 @@ public class MenuScreen extends Screen {
             boolean selx = i == Config.theme();
             int c1 = Config.THEME_COLORS[i];
             int c2 = Config.THEME_COLORS2[i];
-            Ui.panel(ctx, bx, by, cardW, 68, 16, selx ? -13819621 : -14411500, selx ? c1 : -13162207);
+            panel(ctx, bx, by, cardW, 68, 16, selx ? -13819621 : -14411500, selx ? c1 : -13162207);
             Ui.rrect(ctx, bx + cardW / 2 - 14, by + 9, 28, 28, 14, c1);
             int gx = bx + cardW / 2 - 18;
 
@@ -226,7 +226,7 @@ public class MenuScreen extends Screen {
       int dx = (this.width - dw) / 2;
       int dy = py + 300 + 14;
       if (!glass()) Ui.shadow(ctx, dx, dy, dw, dh, 18);
-      Ui.panel(ctx, dx, dy, dw, dh, 18, -266726896, -12899549);
+      panel(ctx, dx, dy, dw, dh, 18, -266726896, -12899549);
       String[] dockIcons = new String[]{"gear", "palette"};
 
       for (int i = 0; i < 2; i++) {
@@ -268,7 +268,7 @@ public class MenuScreen extends Screen {
          int tw = Ui.w(this.textRenderer, this.tip) + 14;
          int tipX = Math.min(this.width - tw - 4, mouseX + 12);
          int tipY = mouseY + 14;
-         Ui.panel(ctx, tipX, tipY, tw, 18, 8, -266069740, -11913685);
+         panel(ctx, tipX, tipY, tw, 18, 8, -266069740, -11913685);
          menuDraw(ctx, this.tip, tipX + 7, tipY + 5, -594716);
       }
 
@@ -381,7 +381,7 @@ public class MenuScreen extends Screen {
          }
 
          if (!glass()) Ui.shadow(ctx, this.sx, this.sy, this.sw, this.sh, 14);
-         Ui.panel(ctx, this.sx, this.sy, this.sw, this.sh, 14, -266726896, -12899549);
+         panel(ctx, this.sx, this.sy, this.sw, this.sh, 14, -266726896, -12899549);
          menuText(ctx, feat[2], this.sx + 16, this.sy + 14, -1, 1.1F, true);
          int ry = this.sy + 40;
          if (list.isEmpty()) {
@@ -393,7 +393,7 @@ public class MenuScreen extends Screen {
                   menuDraw(ctx, s.label(), this.sx + 16, ry + 11, -594716);
                   int pw = 92;
                   int pxx = this.sx + this.sw - 16 - pw;
-                  Ui.panel(ctx, pxx, ry + 2, pw, 24, 12, -14937071, -12965085);
+                  panel(ctx, pxx, ry + 2, pw, 24, 12, -14937071, -12965085);
                   String val = s.choices()[v];
                   menuDraw(ctx, val, pxx + 10, ry + 10, acc);
                   Ui.fill(ctx, pxx + pw - 16, ry + 12, pxx + pw - 9, ry + 13, -5202544);
