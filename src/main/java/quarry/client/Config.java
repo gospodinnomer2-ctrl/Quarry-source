@@ -26,6 +26,7 @@ public class Config {
       -11930, -12599446, -5705544, -30133, -25994, -11826177, -33839, -13244720, -11826177, -12599446, -3557633, -19641
    };
    public static final String[][] FEATURES = new String[][]{
+      {"Interface", "glass_hud", "Glass HUD", "Стеклянный HUD и меню функций с мягким градиентным текстом"},
       {
             "Interface",
             "hud_watermark",
