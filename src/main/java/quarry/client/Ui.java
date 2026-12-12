@@ -204,6 +204,38 @@ public class Ui {
       }
    }
 
+
+   public static void glassPanel(DrawContext c, int x, int y, int w, int h, int r) {
+      rrect(c, x, y, w, h, r, 0x6699D9F2);
+      rrect(c, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x2AE8F7FF);
+      rrect(c, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x24132338);
+      if (w > 10 && h > 8) {
+         c.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x28FFFFFF, 0x08DDF5FF);
+         c.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x04102030, 0x1878C6E8);
+         rrect(c, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x88FFFFFF);
+         rrect(c, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x55FFFFFF);
+         rrect(c, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x3594DDF5);
+         rrect(c, x + 4, y + h - 2, Math.max(1, w - 8), 1, 1, 0x559EDBFF);
+      }
+   }
+
+   public static void glassText(DrawContext c, TextRenderer f, String s, int x, int y, boolean bold, float scale) {
+      if (s == null || s.isEmpty()) return;
+      c.getMatrices().push();
+      c.getMatrices().translate((float)x, (float)y, 0.0F);
+      c.getMatrices().scale(scale, scale, 1.0F);
+      int total = s.length();
+      int at = 0;
+      for (int i = 0; i < total; i++) {
+         String ch = s.substring(i, i + 1);
+         float t = total <= 1 ? 0.5F : (float)i / (float)(total - 1);
+         int color = lerp(0xF2FFFFFF, 0xD5DDFBFF, t);
+         c.drawText(f, comp(ch, bold), at, 0, color, false);
+         at += f.getWidth(comp(ch, bold));
+      }
+      c.getMatrices().pop();
+   }
+
    public static int lerp(int a, int b, float t) {
       t = Math.max(0.0F, Math.min(1.0F, t));
       int out = 0;
