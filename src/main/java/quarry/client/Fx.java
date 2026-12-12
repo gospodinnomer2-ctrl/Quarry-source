@@ -309,7 +309,7 @@ public class Fx {
    }
 
 
-   public static boolean shouldReplaceVanillaSky() {
+   private static boolean auroraActive() {
       MinecraftClient mc = MinecraftClient.getInstance();
       if (!Config.get("aurora") || mc.world == null || mc.player == null) return false;
       if (!mc.world.getRegistryKey().getValue().getPath().equals("overworld")) return false;
@@ -318,9 +318,14 @@ public class Fx {
       return day >= 12000L && day <= 23500L;
    }
 
+   public static boolean shouldReplaceVanillaSky() {
+      // Never cancel Minecraft's sky until the replacement texture has loaded successfully.
+      return auroraTextureLoaded && !auroraTextureFailed && auroraActive();
+   }
+
    private static void renderSky(WorldRenderContext ctx) {
       MinecraftClient mc = MinecraftClient.getInstance();
-      if (!shouldReplaceVanillaSky()) return;
+      if (!auroraActive()) return;
       long day = mc.world.getTimeOfDay() % 24000L;
       float night = Math.min(1.0F, (day - 12000L) / 900.0F);
       float fade = Math.min(1.0F, (23500L - day) / 900.0F);
