@@ -126,7 +126,7 @@ public class MenuScreen extends Screen {
          boolean sel = tab == i && page == 0 && this.query.isEmpty();
          String nm = TAB_RU[i];
          int w = Ui.width(this.textRenderer, nm, sel);
-         menuText(ctx, nm, tx, py + 20, sel ? -1 : -5202544, 1.0F, sel, false);
+         menuText(ctx, nm, tx, py + 20, sel ? -1 : -5202544, 1.0F, sel);
          if (sel) {
             Ui.rrect(ctx, tx, py + 32, w, 2, 1, acc);
          }
@@ -140,7 +140,7 @@ public class MenuScreen extends Screen {
          }, null, false));
          tx += w + 10;
          if (i < TAB_RU.length - 1) {
-            menuDraw(ctx, "/", tx, py + 20, -9742260, false);
+            menuDraw(ctx, "/", tx, py + 20, -9742260);
             tx += Ui.w(this.textRenderer, "/") + 10;
          }
       }
