@@ -442,8 +442,11 @@ public class Fx {
                      } else {
                         double fade = Math.min(1.0, age * 7.0) * Math.min(1.0, (1.0 - age) * 4.0);
                         double pulse = 0.78 + 0.22 * Math.sin(age * 18.0 + a[9]);
-                        disc(a[0] + a[3] * age - cam.x, a[1] + a[4] * age - cam.y, a[2] + a[5] * age - cam.z,
-                           a[9] * (a[8] == 0x65F5C4 ? 3.8 : 2.7) * (0.72 + 0.28 * pulse), (int)a[8], (float)(fade * pulse * 0.9));
+                        double x = a[0] + a[3] * age - cam.x;
+                        double y = a[1] + a[4] * age - cam.y;
+                        double z = a[2] + a[5] * age - cam.z;
+                        ambientShape(x, y, z, a[9] * (0.72 + 0.28 * pulse), (int)a[8],
+                           (float)(fade * pulse * 0.9), (int)a[10], age, a[3], a[4], a[5], time);
                      }
                   }
                }
@@ -717,6 +720,102 @@ public class Fx {
          AMBIENT.add(new double[]{x, y, z, jx, jy, jz, (double)System.currentTimeMillis(), (double)life,
             (double)color, size * (0.7 + mc.world.getRandom().nextDouble() * 0.6), (double)kind});
       }
+   }
+
+   /** Renders each ambient module with its own silhouette and motion language. */
+   private static void ambientShape(double x, double y, double z, double size, int color, float alpha,
+                                    int kind, double age, double vx, double vy, double vz, double time) {
+      switch (kind) {
+         case 1 -> {
+            disc(x, y, z, size * 0.72, color, alpha);
+            billboardCross(x, y, z, size * 2.2, color, alpha * 0.82F);
+         }
+         case 2 -> {
+            disc(x, y, z, size * 0.55, color, alpha);
+            for (int i = 1; i <= 3; i++) {
+               double f = i * 0.16;
+               disc(x - vx * f, y - vy * f, z - vz * f, size * (0.48 - i * 0.09),
+                  color, alpha * (1.0F - i * 0.22F));
+            }
+         }
+         case 3 -> {
+            disc(x, y, z, size * 0.9, color, alpha * 0.8F);
+            simpleRing(x, y - size * 0.12, z, size * (1.25 + age * 0.5), color, alpha * 0.45F);
+         }
+         case 4 -> {
+            billboardDiamond(x, y, z, size * 1.8, color, alpha);
+            billboardBar(x, y, z, size * 1.1, size * 0.10, color, alpha * 0.7F);
+         }
+         case 5 -> simpleRing(x, y - 0.12, z, size * (1.1 + age * 1.8), color, alpha * 0.78F);
+         case 6 -> {
+            simpleRing(x, y, z, size * (1.1 + age * 0.7), color, alpha * 0.8F);
+            disc(x, y, z, size * 0.52, color, alpha * 0.55F);
+            disc(x + size * 0.7, y + size * 0.4, z, size * 0.28, color, alpha * 0.7F);
+         }
+         case 7 -> {
+            disc(x - RX * size * 0.8, y - UY * size * 0.8, z - RZ * size * 0.8, size * 1.15, color, alpha * 0.52F);
+            disc(x, y, z, size * 1.3, color, alpha * 0.58F);
+            disc(x + RX * size * 0.8, y + UY * size * 0.8, z + RZ * size * 0.8, size * 1.05, color, alpha * 0.48F);
+         }
+         case 8 -> {
+            billboardDiamond(x, y, z, size * 1.9, color, alpha);
+            billboardDiamond(x + RX * size * 0.22, y + UY * size * 0.22, z + RZ * size * 0.22,
+               size * 0.75, 0xE8FAFF, alpha * 0.82F);
+         }
+         default -> disc(x, y, z, size * 2.4, color, alpha);
+      }
+   }
+
+   private static void simpleRing(double x, double y, double z, double radius, int color, float alpha) {
+      if (alpha < 0.004F) return;
+      int a = Math.round(Math.min(1.0F, alpha) * 255.0F);
+      ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
+         int segments = 18;
+         double half = Math.max(0.012, radius * 0.075);
+         for (int i = 0; i < segments; i++) {
+            double a0 = Math.PI * 2.0 * i / segments;
+            double a1 = Math.PI * 2.0 * (i + 1) / segments;
+            quad(vc, m,
+               x + Math.cos(a0) * (radius - half), y, z + Math.sin(a0) * (radius - half),
+               x + Math.cos(a0) * (radius + half), y, z + Math.sin(a0) * (radius + half),
+               x + Math.cos(a1) * (radius + half), y, z + Math.sin(a1) * (radius + half),
+               x + Math.cos(a1) * (radius - half), y, z + Math.sin(a1) * (radius - half),
+               color, color, color, color, 0, a, a, 0);
+         }
+      }));
+   }
+
+   private static void billboardDiamond(double x, double y, double z, double size, int color, float alpha) {
+      if (alpha < 0.004F) return;
+      int a = Math.round(Math.min(1.0F, alpha) * 255.0F);
+      ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
+         quad(vc, m,
+            x + UX * size, y + UY * size, z + UZ * size,
+            x + RX * size, y, z + RZ * size,
+            x - UX * size, y - UY * size, z - UZ * size,
+            x - RX * size, y, z - RZ * size,
+            color, color, color, color, a, a, a, a);
+      }));
+   }
+
+   private static void billboardCross(double x, double y, double z, double size, int color, float alpha) {
+      billboardBar(x, y, z, size, size * 0.10, color, alpha);
+      billboardBar(x, y, z, size * 0.10, size, color, alpha);
+   }
+
+   private static void billboardBar(double x, double y, double z, double length, double width, int color, float alpha) {
+      if (alpha < 0.004F) return;
+      int a = Math.round(Math.min(1.0F, alpha) * 255.0F);
+      ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
+         double ux = UX * width, uy = UY * width, uz = UZ * width;
+         double rx = RX * length, rz = RZ * length;
+         quad(vc, m,
+            x - rx - ux, y - uy, z - rz - uz,
+            x + rx - ux, y - uy, z + rz - uz,
+            x + rx + ux, y + uy, z + rz + uz,
+            x - rx + ux, y + uy, z - rz + uz,
+            color, color, color, color, a, a, a, a);
+      }));
    }
 
    private static void ribbon(MinecraftClient mc, Vec3d cam, float pt, double time) {
