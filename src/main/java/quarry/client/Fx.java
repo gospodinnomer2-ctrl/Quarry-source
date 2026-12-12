@@ -350,33 +350,36 @@ public class Fx {
       circle(x, y + h * 0.5, z, 0.63 * scale, 0.012 * scale, 0.34F, ringMode, time + 1.1);
    }
 
-   private static void ghostBlade(double x, double y, double z, double angle, double length, double width, int colorA, int colorB, float alpha) {
+   private static void ghostShape(double x, double y, double z, double angle, double scale, int color, float alpha) {
       ITEMS.add(new Fx.Item(x * x + y * y + z * z, (vc, m) -> {
-         int steps = 16;
-         for (int k = 0; k < steps; k++) {
-            double t0 = (double)k / steps, t1 = (double)(k + 1) / steps;
-            double mid0 = Math.sin(Math.PI * t0), mid1 = Math.sin(Math.PI * t1);
-            double w0 = Math.pow(Math.max(0.0, mid0), 0.72) * width;
-            double w1 = Math.pow(Math.max(0.0, mid1), 0.72) * width;
-            double bend0 = Math.sin(t0 * Math.PI) * 0.15 * length;
-            double bend1 = Math.sin(t1 * Math.PI) * 0.15 * length;
-            double along0 = (t0 - 0.5) * length, along1 = (t1 - 0.5) * length;
-            double cx0 = Math.cos(angle) * bend0 - Math.sin(angle) * along0;
-            double cy0 = Math.sin(angle) * bend0 + Math.cos(angle) * along0;
-            double cx1 = Math.cos(angle) * bend1 - Math.sin(angle) * along1;
-            double cy1 = Math.sin(angle) * bend1 + Math.cos(angle) * along1;
-            double sx0 = -Math.sin(angle) * w0, sy0 = Math.cos(angle) * w0;
-            double sx1 = -Math.sin(angle) * w1, sy1 = Math.cos(angle) * w1;
-            int col0 = Ui.lerp(colorA, colorB, (float)t0);
-            int col1 = Ui.lerp(colorA, colorB, (float)t1);
-            int a0 = Math.round(255.0F * alpha * (float)(0.45 + 0.55 * mid0));
-            int a1 = Math.round(255.0F * alpha * (float)(0.45 + 0.55 * mid1));
-            quad(vc, m,
-               x + RX * (cx0 - sx0) + UX * (cy0 - sy0), y + UY * (cy0 - sy0), z + RZ * (cx0 - sx0) + UZ * (cy0 - sy0),
-               x + RX * (cx0 + sx0) + UX * (cy0 + sy0), y + UY * (cy0 + sy0), z + RZ * (cx0 + sx0) + UZ * (cy0 + sy0),
-               x + RX * (cx1 + sx1) + UX * (cy1 + sy1), y + UY * (cy1 + sy1), z + RZ * (cx1 + sx1) + UZ * (cy1 + sy1),
-               x + RX * (cx1 - sx1) + UX * (cy1 - sy1), y + UY * (cy1 - sy1), z + RZ * (cx1 - sx1) + UZ * (cy1 - sy1),
-               col0, col0, col1, col1, a0, a0, a1, a1);
+         double[] px = {
+            -0.30, -0.39, -0.40, -0.34, -0.25, -0.15, 0.00, 0.15, 0.25, 0.34,
+             0.40,  0.39,  0.30,  0.22,  0.14, 0.07, 0.00, -0.07, -0.14, -0.22
+         };
+         double[] py = {
+            -0.42, -0.34, -0.18,  0.02,  0.20,  0.34, 0.40, 0.34, 0.20, 0.02,
+            -0.18, -0.34, -0.42, -0.34, -0.42, -0.35, -0.44, -0.35, -0.42, -0.34
+         };
+         double cs = Math.cos(angle), sn = Math.sin(angle);
+         double cx = 0.0, cy = 0.0;
+         for (int i = 0; i < px.length; i++) {
+            double lx = px[i] * scale, ly = py[i] * scale * 1.35;
+            px[i] = cx + lx * cs - ly * sn;
+            py[i] = cy + lx * sn + ly * cs;
+         }
+         for (int i = 0; i < px.length; i++) {
+            int j = (i + 1) % px.length;
+            double x0 = x + RX * px[i] + UX * py[i];
+            double y0 = y + UY * py[i];
+            double z0 = z + RZ * px[i] + UZ * py[i];
+            double x1 = x + RX * px[j] + UX * py[j];
+            double y1 = y + UY * py[j];
+            double z1 = z + RZ * px[j] + UZ * py[j];
+            int edge = Ui.lerp(color, 0xFFFFFFFF, 0.24F);
+            quad(vc, m, x, y, z, x0, y0, z0, x1, y1, z1, x1, y1, z1,
+               color, color, edge, edge,
+               Math.round(alpha * 255.0F), Math.round(alpha * 230.0F),
+               Math.round(alpha * 205.0F), Math.round(alpha * 205.0F));
          }
       }));
    }
@@ -387,23 +390,21 @@ public class Fx {
       double z = MathHelper.lerp((double)pt, target.prevZ, target.getZ()) - cam.z;
       double h = target.getHeight();
       double scale = (double)Config.setting("target_esp", "size") / 10.0;
-      double speed = 0.45 + (double)Config.setting("target_esp", "speed") * 0.10;
-      double orbit = 0.34 * scale;
+      double speed = 0.38 + (double)Config.setting("target_esp", "speed") * 0.075;
+      double orbit = 0.58 * scale;
       int mode = Config.setting("target_esp", "color");
       for (int i = 0; i < 4; i++) {
          double a = time * speed + (double)i * Math.PI * 0.5;
+         double bob = Math.sin(time * 1.8 + (double)i * 1.55) * 0.12 * scale;
          double gx = x + Math.cos(a) * orbit;
          double gz = z + Math.sin(a) * orbit;
-         double gy = y + h * 0.52 + Math.sin(time * 1.7 + i * 1.4) * 0.045 * scale;
-         int c0 = targetEspColor(mode, (double)i / 4.0, time, target);
-         int c1 = targetEspColor(mode, (double)i / 4.0 + 0.22, time + 0.8, target);
-         double turn = a * 0.32 + (double)i * 0.16;
-         for (int side = -1; side <= 1; side += 2) {
-            double wing = turn + (double)side * 0.56;
-            ghostBlade(gx, gy, gz, wing, 0.92 * scale, 0.205 * scale, c0, c1, 0.20F);
-            ghostBlade(gx, gy, gz, wing, 0.82 * scale, 0.142 * scale, c0, c1, 0.48F);
-            ghostBlade(gx, gy, gz, wing, 0.70 * scale, 0.070 * scale, 0xFFFFFFFF, c1, 0.92F);
-         }
+         double gy = y + h * (0.28 + 0.14 * (double)(i % 3)) + bob;
+         int col = targetEspColor(mode, (double)i / 4.0, time, target);
+         double turn = Math.sin(time * 0.65 + (double)i) * 0.16;
+         // A soft aura sits behind each complete ghost silhouette; no boxes or rings.
+         ghostShape(gx, gy, gz, turn, 1.42 * scale, col, 0.12F);
+         ghostShape(gx, gy, gz, turn, 1.18 * scale, col, 0.30F);
+         ghostShape(gx, gy, gz, turn, 1.00 * scale, col, 0.88F);
       }
    }
 
