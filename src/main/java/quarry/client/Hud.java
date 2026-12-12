@@ -923,11 +923,12 @@ public class Hud {
                Hud.begin(px, py, sc);
                Ui.GA = p;
                Hud.card(px, py, w, 17, 8);
-               Ui.rrect(Hud.G, px + 5, py + 5, 2, 4, 1, Hud.ACC);
-               Ui.rrect(Hud.G, px + 5, py + 8, 2, 4, 1, Hud.ACC2);
-               Ui.draw(Hud.G, Hud.TR, t[0], px + 11, py + 5, Hud.ACC, false);
+               Ui.rrect(Hud.G, px + 5, py + 4, 2, 9, 1, Hud.ACC);
+               Ui.draw(Hud.G, Hud.TR, t[0], px + 11, py + 5, 0xFFB7C9DA, false);
                if (!t[1].isEmpty()) {
-                  Ui.draw(Hud.G, Hud.TR, t[1], px + 11 + Ui.w(Hud.TR, t[0]) + 7, py + 5, -1, false);
+                  int dividerX = px + 11 + Ui.w(Hud.TR, t[0]) + 4;
+                  Ui.rrect(Hud.G, dividerX, py + 5, 1, 7, 0, 0x44FFFFFF);
+                  Ui.draw(Hud.G, Hud.TR, t[1], dividerX + 5, py + 5, 0xFFF4F8FF, false);
                }
 
                Ui.GA = 1.0F;
