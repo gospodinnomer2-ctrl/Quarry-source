@@ -600,7 +600,7 @@ public class Config {
       Map.entry(
          "target_esp",
          List.of(
-            new Config.Setting("style", "Style", new String[]{"Ghosts", "Diamond", "Diamonds", "Halo", "Orbs", "Dashed Box", "Solid Box"}, 0, 0, 0),
+            new Config.Setting("style", "Style", new String[]{"Prizraki", "Diamond", "Diamonds", "Halo", "Orbs", "Dashed Box", "Solid Box"}, 0, 0, 0),
             new Config.Setting("color", "Color", espColors(), 0, 0, 0),
             new Config.Setting("dust", "Floating Dots", onOff(), 0, 0, 1),
             new Config.Setting("size", "Size", null, 5, 20, 10),
