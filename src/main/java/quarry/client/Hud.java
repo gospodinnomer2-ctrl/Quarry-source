@@ -282,16 +282,16 @@ public class Hud {
          String hint = "Drag to move   \u00b7   Right click to reset";
          int w = Ui.w(TR, hint) + 22;
          Ui.rrect(G, SW / 2 - w / 2, 28 + Math.round(shift), w, 19, 9, -1071967728);
-         Ui.draw(G, TR, hint, SW / 2 - w / 2 + 11, 34 + Math.round(shift), -1, false);
+         drawText(G, TR, hint, SW / 2 - w / 2 + 11, 34 + Math.round(shift), -1, false);
          String sh2 = "Wheel over an element = its size";
          int sw2 = Ui.w(TR, sh2) + 22;
          card(SW / 2 - sw2 / 2, SH - 74, sw2, 19, 9);
-         Ui.draw(G, TR, sh2, SW / 2 - sw2 / 2 + 11, SH - 68, -1, false);
+         drawText(G, TR, sh2, SW / 2 - sw2 / 2 + 11, SH - 68, -1, false);
          if (Config.get("hands")) {
             String hh = "Hands: LMB drag = main hand, Shift + LMB = off hand   \u00b7   RMB drag or wheel = size";
             int hw = Ui.w(TR, hh) + 22;
             Ui.rrect(G, SW / 2 - hw / 2, SH - 48, hw, 19, 9, -1071967728);
-            Ui.draw(G, TR, hh, SW / 2 - hw / 2 + 11, SH - 42, handsMode != 0 ? ACC : -1, false);
+            drawText(G, TR, hh, SW / 2 - hw / 2 + 11, SH - 42, handsMode != 0 ? ACC : -1, false);
          }
       }
    }
@@ -387,13 +387,13 @@ public class Hud {
                for (int i = 0; i < brand.length(); i++) {
                   float u = (float)i / (float)Math.max(1, brand.length() - 1);
                   String ch = brand.substring(i, i + 1);
-                  Ui.text(ctx, tr, ch, cx + Ui.width(tr, brand.substring(0, i), true), oy + 6, Ui.lerp(acc, ACC2, u), 1.0F, true, false);
+                  drawScaledText(ctx, tr, ch, cx + Ui.width(tr, brand.substring(0, i), true), oy + 6, Ui.lerp(acc, ACC2, u), 1.0F, true, false);
                }
 
                cx += bw + 7;
                Ui.rrect(ctx, cx, oy + 5, 1, 9, 0, 1358954495);
                cx += 7;
-               Ui.draw(ctx, tr, user, cx, oy + 6, -1, false);
+               drawText(ctx, tr, user, cx, oy + 6, -1, false);
                cx += uw + 7;
             }
 
@@ -403,7 +403,7 @@ public class Hud {
                   cx += 7;
                }
 
-               Ui.draw(ctx, tr, fps, cx, oy + 6, acc, false);
+               drawText(ctx, tr, fps, cx, oy + 6, acc, false);
             }
 
             Ui.GA = 1.0F;
@@ -570,12 +570,12 @@ public class Hud {
             Ui.GA = pt;
             card(tx, ty, wx, 38, 10);
             Ui.rrect(ctx, tx + 6, ty + 8, 2, 8, 1, acc);
-            Ui.draw(ctx, tr, tgtName, tx + 13, ty + 8, -1, false);
-            Ui.draw(ctx, tr, ds, tx + wx - 10 - Ui.w(tr, ds), ty + 8, acc, false);
+            drawText(ctx, tr, tgtName, tx + 13, ty + 8, -1, false);
+            drawText(ctx, tr, ds, tx + wx - 10 - Ui.w(tr, ds), ty + 8, acc, false);
             Ui.rrect(ctx, tx + 10, ty + 22, wx - 20, 8, 4, 0x55304050);
             int hpw = Math.max(4, Math.round((float)(wx - 20) * frac));
             G.fillGradient(tx + 10, ty + 22, tx + 10 + hpw, ty + 30, Ui.lerp(hc, 0xFFBDE9FF, 0.16F), hc);
-            Ui.draw(ctx, tr, hs, tx + 13, ty + 40, -6641480, false);
+            drawText(ctx, tr, hs, tx + 13, ty + 40, -6641480, false);
             Ui.GA = 1.0F;
             end();
          }
@@ -601,7 +601,7 @@ public class Hud {
                   card(agx, sy, 66, 20, 8);
                   ctx.drawItem(st, agx + 3, sy + 2);
                   int col = pct > 50 ? -8593270 : (pct > 20 ? -14249 : -38037);
-                  Ui.draw(ctx, tr, pct + "%", agx + 25, sy + 3, col, false);
+                  drawText(ctx, tr, pct + "%", agx + 25, sy + 3, col, false);
                   if (Config.setting("hud_armor", "bars") == 1) {
                      Ui.rrect(ctx, agx + 25, sy + 13, 34, 3, 1, 1090519039);
                      Ui.rrect(ctx, agx + 25, sy + 13, Math.max(2, 34 * pct / 100), 3, 1, col);
@@ -624,7 +624,7 @@ public class Hud {
             int wy = 26 + Math.round(shift) - Math.round((1.0F - pw) * 8.0F);
             Ui.GA = pw;
             Ui.rrect(ctx, sw / 2 - wx / 2, wy, wx, 17, 8, -800058344);
-            Ui.draw(ctx, tr, s, sw / 2 - wx / 2 + 9, wy + 5, -30070, false);
+            drawText(ctx, tr, s, sw / 2 - wx / 2 + 9, wy + 5, -30070, false);
             Ui.GA = 1.0F;
          }
 
@@ -691,11 +691,11 @@ public class Hud {
          Ui.GA = p;
          card(x, y, w, h, 11);
          Ui.rrect(G, x + 9, y + 8, 2, 9, 1, ACC);
-         Ui.text(G, TR, "ACTIVE EFFECTS", x + 16, y + 7, 0xFFEAF5FF, 0.92F, true, false);
+         drawScaledText(G, TR, "ACTIVE EFFECTS", x + 16, y + 7, 0xFFEAF5FF, 0.92F, true, false);
          String total = String.valueOf(potRows.size());
          int totalW = Ui.w(TR, total) + 10;
          Ui.rrect(G, x + w - totalW - 8, y + 5, totalW, 15, 7, 0x335B9AC5);
-         Ui.draw(G, TR, total, x + w - totalW - 8 + (totalW - Ui.w(TR, total)) / 2, y + 9, ACC2, false);
+         drawText(G, TR, total, x + w - totalW - 8 + (totalW - Ui.w(TR, total)) / 2, y + 9, ACC2, false);
          Ui.rrect(G, x + 8, y + 24, w - 16, 1, 1, 0x25FFFFFF);
 
          for (int i = 0; i < potRows.size(); i++) {
@@ -706,8 +706,8 @@ public class Hud {
             Ui.rrect(G, x + 8, ry, 16, 16, 5, (iconColor & 0x00FFFFFF) | 0x33000000);
             Sprite effectSprite = mc.getStatusEffectSpriteManager().getSprite(potIcons.get(i));
             ctx.drawSpriteStretched(RenderLayer::getGuiTextured, effectSprite, x + 9, ry + 1, 14, 14);
-            Ui.draw(G, TR, r[0], x + 30, ry + 5, 0xFFF1F6FC, false);
-            Ui.draw(G, TR, r[1], x + w - 9 - Ui.w(TR, r[1]), ry + 5, r[2].equals("1") ? 0xFFFF9B8E : 0xFFB8C9D9, false);
+            drawText(G, TR, r[0], x + 30, ry + 5, 0xFFF1F6FC, false);
+            drawText(G, TR, r[1], x + w - 9 - Ui.w(TR, r[1]), ry + 5, r[2].equals("1") ? 0xFFFF9B8E : 0xFFB8C9D9, false);
             if (i + 1 < potRows.size()) {
                Ui.rrect(G, x + 30, ry + 17, w - 40, 1, 1, 0x16FFFFFF);
             }
@@ -725,7 +725,7 @@ public class Hud {
          int w = Ui.w(TR, noticeText) + 22;
          Ui.GA = p;
          card(SW / 2 - w / 2, sh / 2 + 26, w, 19, 9);
-         Ui.draw(ctx, TR, noticeText, SW / 2 - w / 2 + 11, sh / 2 + 32, -1, false);
+         drawText(ctx, TR, noticeText, SW / 2 - w / 2 + 11, sh / 2 + 32, -1, false);
          Ui.GA = 1.0F;
       }
    }
@@ -763,7 +763,7 @@ public class Hud {
          Ui.GA = p;
          Ui.rrect(ctx, x, y, w, 19, 9, -800058344);
          Ui.rrect(ctx, x + 8, y + 7, 5, 5, 2, Ui.lerp(-38037, -20304, pulse));
-         Ui.draw(ctx, TR, lastAlert, x + 18, y + 6, -25958, false);
+         drawText(ctx, TR, lastAlert, x + 18, y + 6, -25958, false);
          Ui.GA = 1.0F;
       }
    }
@@ -807,7 +807,7 @@ public class Hud {
       if (s.isEmpty()) {
          Ui.rrect(G, x + w / 2 - 12, y + h / 2 - 1, 24, 2, 1, tc);
       } else {
-         Ui.draw(G, TR, s, x + w / 2 - Ui.w(TR, s) / 2, y + h / 2 - 4, tc, false);
+         drawText(G, TR, s, x + w / 2 - Ui.w(TR, s) / 2, y + h / 2 - 4, tc, false);
       }
    }
 
@@ -847,7 +847,7 @@ public class Hud {
                card(px, py, w, 14, 6);
             }
 
-            Ui.draw(G, TR, fx[2], px + 7, py + 3, col, false);
+            drawText(G, TR, fx[2], px + 7, py + 3, col, false);
             Ui.rrect(G, px + w - 4, py + 3, 2, 8, 1, col);
             Ui.GA = 1.0F;
             y += 16.0F * p;
@@ -895,8 +895,8 @@ public class Hud {
          Ui.GA = p;
          card(px, py, w, 19, 9);
          Ui.rrect(G, px + 7, py + 7, 5, 5, 2, vcol);
-         Ui.draw(G, TR, t.name(), px + 18, py + 6, -1, false);
-         Ui.draw(G, TR, val, px + 18 + Ui.w(TR, t.name()) + 8, py + 6, vcol, false);
+         drawText(G, TR, t.name(), px + 18, py + 6, -1, false);
+         drawText(G, TR, val, px + 18 + Ui.w(TR, t.name()) + 8, py + 6, vcol, false);
          Ui.GA = 1.0F;
          y += 23.0F * p;
       }
@@ -950,11 +950,11 @@ public class Hud {
                Ui.GA = p;
                Hud.card(px, py, w, 17, 8);
                Ui.rrect(Hud.G, px + 5, py + 4, 2, 9, 1, Hud.ACC);
-               Ui.draw(Hud.G, Hud.TR, t[0], px + 11, py + 5, 0xFFD4E0EA, false);
+               drawText(Hud.G, Hud.TR, t[0], px + 11, py + 5, 0xFFD4E0EA, false);
                if (!t[1].isEmpty()) {
                   int dividerX = px + 11 + Ui.w(Hud.TR, t[0]) + 4;
                   Ui.rrect(Hud.G, dividerX, py + 4, 1, 9, 0, 0x30FFFFFF);
-                  Ui.draw(Hud.G, Hud.TR, t[1], dividerX + 5, py + 5, 0xFFF9FCFF, false);
+                  drawText(Hud.G, Hud.TR, t[1], dividerX + 5, py + 5, 0xFFF9FCFF, false);
                }
 
                Ui.GA = 1.0F;
@@ -989,12 +989,12 @@ public class Hud {
 
             for (int i = 0; i < name.length(); i++) {
                float u = (float)i / (float)Math.max(1, name.length() - 1);
-               Ui.draw(Hud.G, Hud.TR, name.substring(i, i + 1), px + 11 + Ui.w(Hud.TR, name.substring(0, i)), py + 6, Ui.lerp(Hud.ACC, Hud.ACC2, u), false);
+               drawText(Hud.G, Hud.TR, name.substring(i, i + 1), px + 11 + Ui.w(Hud.TR, name.substring(0, i)), py + 6, Ui.lerp(Hud.ACC, Hud.ACC2, u), false);
             }
 
             if (showName) {
                Ui.rrect(Hud.G, px + 11 + nw + 6, py + 5, 1, 9, 0, 1358954495);
-               Ui.draw(Hud.G, Hud.TR, user, px + 11 + nw + 13, py + 6, -1, false);
+               drawText(Hud.G, Hud.TR, user, px + 11 + nw + 13, py + 6, -1, false);
             }
 
             Ui.GA = 1.0F;
