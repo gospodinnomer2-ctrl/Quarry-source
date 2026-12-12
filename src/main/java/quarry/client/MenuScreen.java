@@ -152,9 +152,9 @@ public class MenuScreen extends Screen {
       Ui.glyph(ctx, "search", sbx + 9, sby + 7, 10, -5202544);
       boolean caret = this.searching && System.currentTimeMillis() / 500L % 2L == 0L;
       if (this.query.isEmpty() && !this.searching) {
-         Ui.draw(ctx, this.textRenderer, "Search", sbx + 24, sby + 8, -7505040, false);
+         menuDraw(ctx, "Search", sbx + 24, sby + 8, -7505040);
       } else {
-         Ui.draw(ctx, this.textRenderer, this.query + (caret ? "|" : ""), sbx + 24, sby + 8, -1, false);
+         menuDraw(ctx, this.query + (caret ? "|" : ""), sbx + 24, sby + 8, -1);
       }
 
       this.hits.add(new MenuScreen.Hit(sbx, sby, sbw, 24, () -> this.searching = true, null, false));
@@ -181,7 +181,7 @@ public class MenuScreen extends Screen {
             }
 
             String nmx = Config.THEME_NAMES[i];
-            Ui.draw(ctx, this.textRenderer, nmx, bx + cardW / 2 - Ui.w(this.textRenderer, nmx) / 2, by + 52, selx ? -1 : -5202544, false);
+            menuDraw(ctx, nmx, bx + cardW / 2 - Ui.w(this.textRenderer, nmx) / 2, by + 52, selx ? -1 : -5202544);
             int idx = i;
             this.hits.add(new MenuScreen.Hit(bx, by, cardW, 68, () -> Config.setTheme(idx), null, false));
          }
@@ -202,7 +202,7 @@ public class MenuScreen extends Screen {
          this.maxScroll = Math.max(0, rowsN * 44 - (this.clipBottom - this.clipTop) + 4);
          this.scroll = Math.max(0, Math.min(this.maxScroll, this.scroll));
          if (shown.isEmpty()) {
-            Ui.draw(ctx, this.textRenderer, "Nothing found", px + 18, this.clipTop + 8, -7505040, false);
+            menuDraw(ctx, "Nothing found", px + 18, this.clipTop + 8, -7505040);
          }
 
          for (int n = 0; n < shown.size(); n++) {
@@ -243,7 +243,7 @@ public class MenuScreen extends Screen {
       }
 
       String hint = "LMB toggle   \u00b7   RMB settings   \u00b7   Right Shift close   \u00b7   v0.9";
-      Ui.draw(ctx, this.textRenderer, hint, (this.width - Ui.w(this.textRenderer, hint)) / 2, dy + dh + 10, -7505040, false);
+      menuDraw(ctx, hint, (this.width - Ui.w(this.textRenderer, hint)) / 2, dy + dh + 10, -7505040);
       float sa = this.settingsAnim.to(this.settingsFor != null ? 1.0F : 0.0F, 16.0F);
       if (this.settingsFor != null) {
          this.shownFor = this.settingsFor;
@@ -269,7 +269,7 @@ public class MenuScreen extends Screen {
          int tipX = Math.min(this.width - tw - 4, mouseX + 12);
          int tipY = mouseY + 14;
          Ui.panel(ctx, tipX, tipY, tw, 18, 8, -266069740, -11913685);
-         Ui.draw(ctx, this.textRenderer, this.tip, tipX + 7, tipY + 5, -594716, false);
+         menuDraw(ctx, this.tip, tipX + 7, tipY + 5, -594716);
       }
 
       ctx.getMatrices().pop();
@@ -311,36 +311,37 @@ public class MenuScreen extends Screen {
       boolean hov = mx >= bx && mx < bx + w && my >= by && my < by + 36 && my >= this.clipTop && my < this.clipBottom;
       boolean on = Config.get(f[1]);
       float a = this.anim.getOrDefault(f[1], on ? 1.0F : 0.0F);
-      a += ((on ? 1.0F : 0.0F) - a) * Math.min(1.0F, delta * 0.5F);
+      a += ((on ? 1.0F : 0.0F) - a) * Math.min(1.0F, delta * 0.42F);
       this.anim.put(f[1], a);
+
+      if (!glass() && a > 0.02F) {
+         Ui.rrect(ctx, bx + 1, by + 1, w - 2, 34, 16, acc & 0x00FFFFFF | (int)(18.0F * a) << 24);
+      }
+      panel(ctx, bx, by, w, 36, 13, hov ? 0xB52B4052 : 0x98202D3A,
+         Ui.lerp(0xFF34495A, acc, a * 0.62F));
+      if (glass() && hov) {
+         Ui.rrect(ctx, bx + 2, by + 2, w - 4, 1, 1, 0x42FFFFFF);
+      }
       if (a > 0.02F) {
-         for (int k = 6; k >= 1; k--) {
-            int al = (int)(46.0 * (1.0 - (double)k / 7.0) * (double)a);
-            Ui.rrectLow(ctx, bx - k, by - k, w + 2 * k, 36 + 2 * k, 18 + k, acc & 16777215 | al << 24);
-         }
+         Ui.rrect(ctx, bx + 7, by + 8, 2, 20, 1, acc & 0x00FFFFFF | (int)(210.0F * a) << 24);
       }
 
-      Ui.panel(ctx, bx, by, w, 36, 18, hov ? -13754342 : -14411500, Ui.lerp(hov ? -11913685 : -13162207, acc, a * 0.85F));
-      if (a > 0.02F) {
-         Ui.rrect(ctx, bx + 7, by + 9, 3, 18, 1, acc & 16777215 | (int)(255.0F * a) << 24);
-      }
-
-      Ui.draw(ctx, this.textRenderer, f[2], bx + 16, by + 14, on ? -1 : -7505040, false);
+      menuDraw(ctx, f[2], bx + 16, by + 14, on ? 0xFFF4FAFF : 0xB7C6D3E0);
       int tx = bx + w - 46;
       int ty = by + 10;
-      Ui.rrect(ctx, tx, ty, 34, 16, 8, Ui.lerp(-12965085, acc, a));
-      Ui.rrect(ctx, tx + 2 + Math.round(a * 18.0F), ty + 2, 12, 12, 6, -1);
+      int track = Ui.lerp(0x553D5366, acc & 0x00FFFFFF | 0xA0000000, a);
+      Ui.rrect(ctx, tx, ty, 34, 16, 8, track);
+      Ui.rrect(ctx, tx + 2 + Math.round(a * 18.0F), ty + 2, 12, 12, 6, 0xFFEAF8FF);
       if (Config.SETTINGS.containsKey(f[1])) {
          for (int i = 0; i < 3; i++) {
-            Ui.fill(ctx, tx - 16 + i * 4, by + 17, tx - 14 + i * 4, by + 19, -7505040);
+            Ui.fill(ctx, tx - 16 + i * 4, by + 17, tx - 14 + i * 4, by + 19, 0x99C7D9E8);
          }
       }
 
-      if (hov) {
-         this.tip = f[3];
-      }
-
-      this.hits.add(new MenuScreen.Hit(bx, by, w, 36, () -> Config.toggle(f[1]), () -> this.settingsFor = f[1].equals(this.settingsFor) ? null : f[1], true));
+      if (hov) this.tip = f[3];
+      this.hits.add(new MenuScreen.Hit(bx, by, w, 36,
+         () -> Config.toggle(f[1]),
+         () -> this.settingsFor = f[1].equals(this.settingsFor) ? null : f[1], true));
    }
 
    private void drawSettings(DrawContext ctx, int px, int py, int acc) {
@@ -381,31 +382,31 @@ public class MenuScreen extends Screen {
 
          if (!glass()) Ui.shadow(ctx, this.sx, this.sy, this.sw, this.sh, 14);
          Ui.panel(ctx, this.sx, this.sy, this.sw, this.sh, 14, -266726896, -12899549);
-         Ui.text(ctx, this.textRenderer, feat[2], this.sx + 16, this.sy + 14, -1, 1.1F, true, true);
+         menuText(ctx, feat[2], this.sx + 16, this.sy + 14, -1, 1.1F, true);
          int ry = this.sy + 40;
          if (list.isEmpty()) {
-            Ui.draw(ctx, this.textRenderer, "No extra settings", this.sx + 16, ry + 8, -7505040, false);
+            menuDraw(ctx, "No extra settings", this.sx + 16, ry + 8, -7505040);
          } else {
             for (Config.Setting s : list) {
                int v = Config.setting(this.settingsFor, s.key());
                if (s.choices() != null) {
-                  Ui.draw(ctx, this.textRenderer, s.label(), this.sx + 16, ry + 11, -594716, false);
+                  menuDraw(ctx, s.label(), this.sx + 16, ry + 11, -594716);
                   int pw = 92;
                   int pxx = this.sx + this.sw - 16 - pw;
                   Ui.panel(ctx, pxx, ry + 2, pw, 24, 12, -14937071, -12965085);
                   String val = s.choices()[v];
-                  Ui.draw(ctx, this.textRenderer, val, pxx + 10, ry + 10, acc, false);
+                  menuDraw(ctx, val, pxx + 10, ry + 10, acc);
                   Ui.fill(ctx, pxx + pw - 16, ry + 12, pxx + pw - 9, ry + 13, -5202544);
                   Ui.fill(ctx, pxx + pw - 15, ry + 13, pxx + pw - 10, ry + 14, -5202544);
                   Ui.fill(ctx, pxx + pw - 14, ry + 14, pxx + pw - 11, ry + 15, -5202544);
                   this.rows.add(new MenuScreen.Row(s, this.sx + 8, ry, this.sw - 16, 36, 0, 0));
                   ry += 36;
                } else {
-                  Ui.draw(ctx, this.textRenderer, s.label(), this.sx + 16, ry + 4, -594716, false);
+                  menuDraw(ctx, s.label(), this.sx + 16, ry + 4, -594716);
                   String val = String.valueOf(v);
                   int bw = Ui.w(this.textRenderer, val) + 14;
                   Ui.rrect(ctx, this.sx + this.sw - 16 - bw, ry, bw, 18, 9, -14937071);
-                  Ui.draw(ctx, this.textRenderer, val, this.sx + this.sw - 16 - bw + 7, ry + 5, -1, false);
+                  menuDraw(ctx, val, this.sx + this.sw - 16 - bw + 7, ry + 5, -1);
                   int trackX = this.sx + 16;
                   int trackW = this.sw - 32;
                   Ui.rrect(ctx, trackX, ry + 31, trackW, 4, 2, -12965085);
