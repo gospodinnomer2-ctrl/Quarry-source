@@ -697,6 +697,11 @@ public class Fx {
    }
 
    private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
+                                     double vx, double vy, double vz, long life, double size, int interval) {
+      spawnAmbient(mc, p, color, density, minY, maxY, vx, vy, vz, life, size, interval, 0);
+   }
+
+   private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
                                     double vx, double vy, double vz, long life, double size, int interval, int kind) {
       if (mc.world.getTime() % interval != 0L || AMBIENT.size() > 340) return;
       int amount = Math.max(1, Math.min(8, density * 2));
