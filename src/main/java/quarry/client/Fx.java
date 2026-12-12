@@ -64,7 +64,6 @@ public class Fx {
    private static boolean auroraTextureFailed;
 
    public static void init() {
-      WorldRenderEvents.BEFORE_ENTITIES.register(Fx::renderSky);
       WorldRenderEvents.AFTER_ENTITIES.register(Fx::render);
    }
 
@@ -241,7 +240,6 @@ public class Fx {
       ClientPlayerEntity p = mc.player;
       if (p != null && mc.world != null) {
          boolean ground = p.isOnGround();
-         ambientTick(mc, p);
          if (Config.get("jumpcircles") && wasGround && !ground && p.getVelocity().y > 0.2 && !p.isTouchingWater()) {
             CIRCLES.add(new double[]{p.getX(), p.getY() + 0.03, p.getZ(), (double)System.currentTimeMillis()});
             if (CIRCLES.size() > 8) {
@@ -309,84 +307,7 @@ public class Fx {
    }
 
 
-   private static boolean auroraActive() {
-      MinecraftClient mc = MinecraftClient.getInstance();
-      if (!Config.get("aurora") || mc.world == null || mc.player == null) return false;
-      if (!mc.world.getRegistryKey().getValue().getPath().equals("overworld")) return false;
-      if (!mc.world.isSkyVisible(mc.player.getBlockPos())) return false;
-      long day = mc.world.getTimeOfDay() % 24000L;
-      return day >= 12000L && day <= 23500L;
-   }
-
-   public static boolean shouldReplaceVanillaSky() {
-      // Never cancel Minecraft's sky until the replacement texture has loaded successfully.
-      return auroraTextureLoaded && !auroraTextureFailed && auroraActive();
-   }
-
-   private static void renderSky(WorldRenderContext ctx) {
-      MinecraftClient mc = MinecraftClient.getInstance();
-      if (!auroraActive()) return;
-      long day = mc.world.getTimeOfDay() % 24000L;
-      float night = Math.min(1.0F, (day - 12000L) / 900.0F);
-      float fade = Math.min(1.0F, (23500L - day) / 900.0F);
-      float alpha = Math.max(0.0F, Math.min(night, fade));
-      if (alpha < 0.02F) return;
-
-      if (!auroraTextureLoaded && !auroraTextureFailed) {
-         try (InputStream in = Fx.class.getResourceAsStream("/assets/quarry_client/sky/aurora.jpg.b64")) {
-            if (in == null) throw new IllegalStateException("Aurora texture resource missing");
-            byte[] encoded = in.readAllBytes();
-            byte[] jpeg = Base64.getDecoder().decode(new String(encoded, StandardCharsets.UTF_8).trim());
-            NativeImage image = NativeImage.read(new ByteArrayInputStream(jpeg));
-            mc.getTextureManager().registerTexture(AURORA_TEXTURE, new NativeImageBackedTexture(image));
-            auroraTextureLoaded = true;
-         } catch (Exception ex) {
-            auroraTextureFailed = true;
-            return;
-         }
-      }
-      if (!auroraTextureLoaded) return;
-      VertexConsumerProvider consumers = ctx.consumers();
-      MatrixStack matrices = ctx.matrixStack();
-      if (consumers == null || matrices == null) return;
-
-      // A camera-centred 360-degree cylinder: the panorama surrounds the player
-      // and remains world-fixed while the camera turns.
-      matrices.push();
-      Matrix4f matrix = matrices.peek().getPositionMatrix();
-      VertexConsumer vc = consumers.getBuffer(RenderLayer.getEntityTranslucent(AURORA_TEXTURE));
-      int a = Math.round(255.0F * alpha);
-      int segments = 96;
-      float radius = 190.0F;
-      float bottom = -54.0F;
-      float top = 142.0F;
-      for (int i = 0; i < segments; i++) {
-         double a0 = Math.PI * 2.0 * i / segments;
-         double a1 = Math.PI * 2.0 * (i + 1) / segments;
-         float x0 = (float)(Math.cos(a0) * radius);
-         float z0 = (float)(Math.sin(a0) * radius);
-         float x1 = (float)(Math.cos(a1) * radius);
-         float z1 = (float)(Math.sin(a1) * radius);
-         float u0 = (float)i / segments;
-         float u1 = (float)(i + 1) / segments;
-         skyVertex(vc, matrix, x0, bottom, z0, u0, 1.0F, a);
-         skyVertex(vc, matrix, x0, top, z0, u0, 0.0F, a);
-         skyVertex(vc, matrix, x1, top, z1, u1, 0.0F, a);
-         skyVertex(vc, matrix, x1, bottom, z1, u1, 1.0F, a);
-         // Reverse the face as well so the inside is visible with either winding.
-         skyVertex(vc, matrix, x1, bottom, z1, u1, 1.0F, a);
-         skyVertex(vc, matrix, x1, top, z1, u1, 0.0F, a);
-         skyVertex(vc, matrix, x0, top, z0, u0, 0.0F, a);
-         skyVertex(vc, matrix, x0, bottom, z0, u0, 1.0F, a);
-      }
-      matrices.pop();
-   }
-
-   private static void skyVertex(VertexConsumer vc, Matrix4f matrix, float x, float y, float z, float u, float v, int alpha) {
-      vc.vertex(matrix, x, y, z).texture(u, v).color(255, 255, 255, alpha)
-         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV)
-         .light(15728880).normal(0.0F, 1.0F, 0.0F);
-   }
+   public static boolean shouldReplaceVanillaSky() { return false; }
 
    private static void render(WorldRenderContext ctx) {
       MinecraftClient mc = MinecraftClient.getInstance();
@@ -415,8 +336,7 @@ public class Fx {
             boolean outline = bhr != null && Config.get("blockoutline");
             boolean bursts = !KILLS.isEmpty() && Config.get("killfx");
             boolean hitsOn = !HITS.isEmpty() && Config.get("hit_fx");
-            boolean ambientOn = !AMBIENT.isEmpty();
-            if (circles || ribbon || sparks || outline || bursts || hitsOn || ambientOn) {
+            if (circles || ribbon || sparks || outline || bursts || hitsOn) {
                Vec3d cam = ctx.camera().getPos();
                float pt = mc.getRenderTickCounter().getTickDelta(false);
                double time = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
@@ -431,25 +351,6 @@ public class Fx {
                UY = RZ * lx - RX * lz;
                UZ = RX * ly;
                ITEMS.clear();
-               if (ambientOn) {
-                  long nowA = System.currentTimeMillis();
-                  Iterator<double[]> ai = AMBIENT.iterator();
-                  while (ai.hasNext()) {
-                     double[] a = ai.next();
-                     double age = (double)(nowA - (long)a[6]) / a[7];
-                     if (age >= 1.0) {
-                        ai.remove();
-                     } else {
-                        double fade = Math.min(1.0, age * 7.0) * Math.min(1.0, (1.0 - age) * 4.0);
-                        double pulse = 0.78 + 0.22 * Math.sin(age * 18.0 + a[9]);
-                        double x = a[0] + a[3] * age - cam.x;
-                        double y = a[1] + a[4] * age - cam.y;
-                        double z = a[2] + a[5] * age - cam.z;
-                        ambientShape(x, y, z, a[9] * (0.72 + 0.28 * pulse), (int)a[8],
-                           (float)(fade * pulse * 0.9), (int)a[10], age, a[3], a[4], a[5], time);
-                     }
-                  }
-               }
                if (circles) {
                   int mode = Config.setting("jumpcircles", "color");
                   double size = (double)Config.setting("jumpcircles", "size") / 10.0;
