@@ -608,8 +608,8 @@ public class Hud {
    }
 
    private static void potions(DrawContext ctx, MinecraftClient mc, int sh) {
-      List rows = new ArrayList<>();
-      List cols = new ArrayList<>();
+      List<String[]> rows = new ArrayList<>();
+      List<Integer> cols = new ArrayList<>();
       if (Config.get("hud_effects")) {
          for (StatusEffectInstance e : mc.player.getStatusEffects()) {
             if (!Config.get("fullbright") || !e.getEffectType().equals(StatusEffects.NIGHT_VISION)) {
@@ -617,12 +617,12 @@ public class Hud {
                String time = e.isInfinite() ? "\u221e" : String.format("%d:%02d", secs / 60, secs % 60);
                rows.add(
                   new String[]{
-                     ((StatusEffect)e.getEffectType().comp_349()).getName().getString() + (e.getAmplifier() > 0 ? " " + (e.getAmplifier() + 1) : ""),
+                     e.getEffectType().value().getName().getString() + (e.getAmplifier() > 0 ? " " + (e.getAmplifier() + 1) : ""),
                      time,
                      !e.isInfinite() && secs < 10 ? "1" : "0"
                   }
                );
-               cols.add(0xFF000000 | ((StatusEffect)e.getEffectType().comp_349()).getColor());
+               cols.add(0xFF000000 | e.getEffectType().value().getColor());
             }
          }
       }
@@ -763,7 +763,7 @@ public class Hud {
       boolean master = Config.get("hud_arraylist");
       boolean grad = Config.setting("hud_arraylist", "gradient") == 1;
       boolean bg = Config.setting("hud_arraylist", "bg") == 1;
-      List mods = new ArrayList<>();
+      List<String[]> mods = new ArrayList<>();
 
       for (String[] f : Config.FEATURES) {
          if (!f[0].equals("Interface")) {
