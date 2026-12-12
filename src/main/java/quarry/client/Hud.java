@@ -21,6 +21,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.PlayerListEntry;
@@ -70,6 +73,7 @@ public class Hud {
    private static double tgtH = 1.8;
    private static List<String[]> potRows = new ArrayList<>();
    private static List<Integer> potCols = new ArrayList<>();
+   private static List<RegistryEntry<StatusEffect>> potIcons = new ArrayList<>();
 
    public static float shift() {
       return shift;
@@ -610,6 +614,7 @@ public class Hud {
    private static void potions(DrawContext ctx, MinecraftClient mc, int sh) {
       List<String[]> rows = new ArrayList<>();
       List<Integer> cols = new ArrayList<>();
+      List<RegistryEntry<StatusEffect>> icons = new ArrayList<>();
       if (Config.get("hud_effects")) {
          for (StatusEffectInstance e : mc.player.getStatusEffects()) {
             if (!Config.get("fullbright") || !e.getEffectType().equals(StatusEffects.NIGHT_VISION)) {
@@ -623,6 +628,7 @@ public class Hud {
                   }
                );
                cols.add(0xFF000000 | e.getEffectType().value().getColor());
+               icons.add(e.getEffectType());
             }
          }
       }
@@ -631,13 +637,14 @@ public class Hud {
       if (!rows.isEmpty()) {
          potRows = rows;
          potCols = cols;
+         potIcons = icons;
       }
 
       if (!(p <= 0.01F) && !potRows.isEmpty()) {
          int w = 70;
 
          for (String[] r : potRows) {
-            w = Math.max(w, Ui.w(TR, r[0]) + Ui.w(TR, r[1]) + 44);
+            w = Math.max(w, Ui.w(TR, r[0]) + Ui.w(TR, r[1]) + 54);
          }
 
          int h = 24 + potRows.size() * 15;
@@ -659,8 +666,11 @@ public class Hud {
          for (int i = 0; i < potRows.size(); i++) {
             String[] r = potRows.get(i);
             int ry = y + 22 + i * 15;
-            Ui.rrect(G, x + 9, ry + 3, 6, 6, 3, potCols.get(i));
-            Ui.draw(G, TR, r[0], x + 20, ry + 1, -1, false);
+            int iconColor = potCols.get(i);
+            Ui.rrect(G, x + 8, ry, 15, 15, 5, iconColor & 0x55FFFFFF | 0x66000000);
+            Sprite effectSprite = mc.getStatusEffectSpriteManager().getSprite(potIcons.get(i));
+            ctx.drawSpriteStretched(RenderLayer::getGuiTextured, effectSprite, x + 9, ry + 1, 13, 13);
+            Ui.draw(G, TR, r[0], x + 27, ry + 1, -1, false);
             Ui.draw(G, TR, r[1], x + w - 9 - Ui.w(TR, r[1]), ry + 1, r[2].equals("1") ? -30070 : -5202544, false);
          }
 
