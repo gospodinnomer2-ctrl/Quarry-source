@@ -100,6 +100,11 @@ public class Hud {
    }
 
    static void card(int x, int y, int w, int h, int r) {
+      if (!Config.get("glass_hud")) {
+         Ui.rrect(G, x, y, w, h, r, 0x55101828);
+         Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x301C2A3A);
+         return;
+      }
       // Optical-glass treatment: cool, almost colourless cyan transmission with a raised double rim.
       // The accent theme does not tint the glass. No shadow or animated sweep.
       Ui.rrect(G, x, y, w, h, r, 0x3A9EDBFF);
@@ -126,11 +131,13 @@ public class Hud {
    }
 
    private static void drawText(DrawContext ctx, TextRenderer renderer, String value, int x, int y, int color, boolean shadow) {
-      Ui.draw(ctx, renderer, value, x, y, translucentText(color), shadow);
+      if (Config.get("glass_hud")) Ui.glassText(ctx, renderer, value, x, y, false, 1.0F);
+      else Ui.draw(ctx, renderer, value, x, y, color, shadow);
    }
 
    private static void drawScaledText(DrawContext ctx, TextRenderer renderer, String value, int x, int y, int color, float scale, boolean bold, boolean shadow) {
-      Ui.text(ctx, renderer, value, x, y, translucentText(color), scale, bold, shadow);
+      if (Config.get("glass_hud")) Ui.glassText(ctx, renderer, value, x, y, bold, scale);
+      else Ui.text(ctx, renderer, value, x, y, color, scale, bold, shadow);
    }
 
    public static boolean scaleAt(double mx, double my, int dir) {
