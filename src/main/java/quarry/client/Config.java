@@ -368,80 +368,6 @@ public class Config {
             "\u0421\u0432\u043e\u0438 \u043a\u0440\u0430\u0441\u0438\u0432\u044b\u0435 \u0447\u0430\u0441\u0442\u0438\u0446\u044b \u0432 \u043c\u0435\u0441\u0442\u0435 \u043f\u043e\u043f\u0430\u0434\u0430\u043d\u0438\u044f: \u0438\u0441\u043a\u0440\u044b, \u043a\u043e\u043b\u044c\u0446\u043e \u0438\u043b\u0438 \u0443\u0433\u043e\u043b\u044c\u043a\u0438"
       },
       {
-            "Visuals",
-            "world_particles",
-            "World Particles",
-            "Мягкие декоративные частицы вокруг игрока"
-      },
-      {
-            "Visuals",
-            "sky_shaders",
-            "Sky Atmosphere",
-            "Встроенная атмосферная подсветка и небесные искры"
-      },
-      {
-            "Visuals",
-            "aurora",
-            "Aurora",
-            "Медленно движущиеся северные огни"
-      },
-      {
-            "Visuals",
-            "shooting_stars",
-            "Shooting Stars",
-            "Редкие падающие звёзды"
-      },
-      {
-            "Visuals",
-            "fireflies",
-            "Fireflies",
-            "Светлячки рядом с землёй"
-      },
-      {
-            "Visuals",
-            "ambient_dust",
-            "Ambient Dust",
-            "Плавающая пыль в воздухе"
-      },
-      {
-            "Visuals",
-            "falling_petals",
-            "Falling Petals",
-            "Декоративные лепестки вокруг игрока"
-      },
-      {
-            "Visuals",
-            "moon_glow",
-            "Moon Glow",
-            "Холодные небесные мерцающие огни ночью"
-      },
-      {
-            "Visuals",
-            "sunset_colors",
-            "Sunset Colors",
-            "Тёплые частицы на закате и рассвете"
-      },
-      {
-            "Visuals",
-            "nether_embers",
-            "Nether Embers",
-            "Угольки в Нижнем мире"
-      },
-      {"Visuals", "prism_sparks", "Prism Sparks", "Цветные призматические искры вокруг игрока"},
-      {"Visuals", "starfall", "Starfall", "Мягкие светящиеся звёздные частицы ночью"},
-      {"Visuals", "bloom_motes", "Bloom Motes", "Небольшие светящиеся пылинки с эффектом свечения"},
-      {"Visuals", "leaf_drift", "Leaf Drift", "Медленно падающие листья в обычном мире"},
-      {"Visuals", "ocean_glints", "Ocean Glints", "Бирюзовые блики рядом с водой"},
-      {"Visuals", "ember_rings", "Ember Rings", "Тёплые искры в Нижнем мире"},
-      {"Visuals", "cloud_wisps", "Cloud Wisps", "Лёгкие небесные частицы высоко над землёй"},
-      {"Visuals", "crystal_shards", "Crystal Shards", "Холодные кристальные частицы в пещерах"},
-      {"Visuals", "orbiting_orbs", "Orbiting Orbs", "Три светящихся сферы вращаются вокруг игрока по разным орбитам"},
-      {"Visuals", "rune_glyphs", "Rune Glyphs", "Парящие рунические знаки из геометрических линий и колец"},
-      {"Visuals", "water_ripples", "Water Ripples", "Круговые волны расходятся по поверхности воды рядом с игроком"},
-      {"Visuals", "meteor_trails", "Meteor Trails", "Редкие яркие метеоры с длинным затухающим следом ночью"},
-      {"Visuals", "frost_crystals", "Frost Crystals", "Острые ледяные кристаллы медленно вращаются в холодных биомах"},
-      {"Visuals", "solar_halo", "Solar Halo", "Мягкие солнечные кольца и блики высоко над землёй"},
-      {
             "Helper",
             "autoswap",
             "Auto Swap",
@@ -535,16 +461,6 @@ public class Config {
             new Config.Setting("length", "Ribbon Length", null, 8, 60, 26)
          )
       ),
-      Map.entry("world_particles", List.of(new Config.Setting("density", "Density", null, 1, 5, 2))),
-      Map.entry("sky_shaders", List.of(new Config.Setting("intensity", "Intensity", null, 1, 5, 3))),
-      Map.entry("aurora", List.of(new Config.Setting("intensity", "Intensity", null, 1, 5, 3))),
-      Map.entry("shooting_stars", List.of(new Config.Setting("frequency", "Frequency", null, 1, 5, 2))),
-      Map.entry("fireflies", List.of(new Config.Setting("density", "Density", null, 1, 5, 2))),
-      Map.entry("ambient_dust", List.of(new Config.Setting("density", "Density", null, 1, 5, 2))),
-      Map.entry("falling_petals", List.of(new Config.Setting("density", "Density", null, 1, 5, 2))),
-      Map.entry("moon_glow", List.of(new Config.Setting("intensity", "Intensity", null, 1, 5, 2))),
-      Map.entry("sunset_colors", List.of(new Config.Setting("intensity", "Intensity", null, 1, 5, 3))),
-      Map.entry("nether_embers", List.of(new Config.Setting("density", "Density", null, 1, 5, 2))),
       Map.entry("hudscale", List.of(new Config.Setting("global", "Size %", null, 60, 160, 100))),
       Map.entry(
          "autoswap",
