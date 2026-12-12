@@ -697,6 +697,12 @@ public class Fx {
       if (Config.get("ember_rings") && nether) spawnAmbient(mc, p, 0xFF8A4D, 2, 0.3, 3.5, 0.0, 0.028, 0.0, 3300L, 0.18, 3, 6);
       if (Config.get("cloud_wisps")) spawnAmbient(mc, p, 0xD5E9FF, 1, 22.0, 30.0, 0.0, 0.003, 0.0, 7200L, 0.20, 6, 7);
       if (Config.get("crystal_shards") && mc.world.getBlockState(p.getBlockPos()).isAir() && p.getY() < 48.0) spawnAmbient(mc, p, 0x8FEAFF, 1, 0.2, 3.0, 0.0, 0.014, 0.0, 3800L, 0.15, 4, 8);
+      if (Config.get("orbiting_orbs") && tick % 3L == 0L) spawnAmbient(mc, p, 0x72D8FF, 1, 0.8, 2.2, 0.0, 0.0, 0.0, 5200L, 0.16, 3, 9);
+      if (Config.get("rune_glyphs") && tick % 11L == 0L) spawnAmbient(mc, p, 0xB89CFF, 1, 1.0, 3.0, 0.0, 0.006, 0.0, 4400L, 0.22, 7, 10);
+      if (Config.get("water_ripples") && mc.world.getBlockState(p.getBlockPos()).getFluidState().isStill()) spawnAmbient(mc, p, 0x55DCEB, 1, -0.2, 0.25, 0.0, 0.0, 0.0, 1900L, 0.32, 5, 11);
+      if (Config.get("meteor_trails") && night && tick % 55L == 0L) spawnAmbient(mc, p, 0xFFF0C8, 1, 17.0, 25.0, -0.22, -0.055, 0.06, 2300L, 0.17, 1, 12);
+      if (Config.get("frost_crystals") && !nether && tick % 5L == 0L) spawnAmbient(mc, p, 0xB9EEFF, 1, 0.2, 2.8, 0.0, 0.008, 0.0, 5000L, 0.18, 5, 13);
+      if (Config.get("solar_halo") && !night) spawnAmbient(mc, p, 0xFFE3A1, 1, 15.0, 24.0, 0.0, 0.0, 0.0, 6100L, 0.24, 7, 14);
    }
 
    private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
@@ -761,6 +767,43 @@ public class Fx {
             billboardDiamond(x, y, z, size * 1.9, color, alpha);
             billboardDiamond(x + RX * size * 0.22, y + UY * size * 0.22, z + RZ * size * 0.22,
                size * 0.75, 0xE8FAFF, alpha * 0.82F);
+         }
+         case 9 -> {
+            double phase = time * 1.8 + age * 6.283;
+            for (int i = 0; i < 3; i++) {
+               double a = phase + i * Math.PI * 2.0 / 3.0;
+               disc(x + Math.cos(a) * size * 1.8, y + Math.sin(a * 1.4) * size * 0.55,
+                  z + Math.sin(a) * size * 1.8, size * 0.48, color, alpha * 0.9F);
+            }
+            disc(x, y, z, size * 0.28, 0xFFFFFF, alpha * 0.55F);
+         }
+         case 10 -> {
+            billboardDiamond(x, y, z, size * 1.55, color, alpha);
+            billboardCross(x, y, z, size * 0.85, color, alpha * 0.85F);
+            simpleRing(x, y, z, size * 1.85, color, alpha * 0.35F);
+         }
+         case 11 -> {
+            simpleRing(x, y, z, size * (0.8 + age * 2.8), color, alpha * 0.9F);
+            simpleRing(x, y, z, size * (0.35 + age * 1.8), color, alpha * 0.45F);
+         }
+         case 12 -> {
+            billboardBar(x, y, z, size * 2.8, size * 0.075, color, alpha);
+            for (int i = 1; i <= 4; i++) {
+               double f = i * 0.22;
+               disc(x - vx * f, y - vy * f, z - vz * f, size * (0.48 - i * 0.075),
+                  color, alpha * (1.0F - i * 0.18F));
+            }
+         }
+         case 13 -> {
+            billboardDiamond(x, y, z, size * 1.8, color, alpha);
+            billboardDiamond(x + RX * size * 0.5, y + UY * size * 0.5, z + RZ * size * 0.5,
+               size * 0.7, 0xEAFBFF, alpha * 0.7F);
+            billboardCross(x, y, z, size * 0.55, color, alpha * 0.5F);
+         }
+         case 14 -> {
+            simpleRing(x, y, z, size * (1.1 + age * 0.4), color, alpha * 0.6F);
+            billboardCross(x, y, z, size * 1.9, color, alpha * 0.28F);
+            disc(x, y, z, size * 0.7, 0xFFF6D8, alpha * 0.55F);
          }
          default -> disc(x, y, z, size * 2.4, color, alpha);
       }
