@@ -210,8 +210,8 @@ public class Ui {
       rrect(c, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x2AE8F7FF);
       rrect(c, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x24132338);
       if (w > 10 && h > 8) {
-         c.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x28FFFFFF, 0x08DDF5FF);
-         c.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x04102030, 0x1878C6E8);
+         c.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), fade(0x28FFFFFF), fade(0x08DDF5FF));
+         c.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, fade(0x04102030), fade(0x1878C6E8));
          rrect(c, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x88FFFFFF);
          rrect(c, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x55FFFFFF);
          rrect(c, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x3594DDF5);
@@ -231,8 +231,8 @@ public class Ui {
          float t = total <= 1 ? 0.5F : (float)i / (float)(total - 1);
          // Smooth, translucent ice-blue gradient: bright enough for readability without a hard shadow.
          t = t * t * (3.0F - 2.0F * t);
-         int color = lerp(0xEAFBFFFF, 0xD0C9E9FF, t);
-         c.drawText(f, comp(ch, bold), at, 0, color, false);
+         int color = fade(lerp(0xEAFBFFFF, 0xD0C9E9FF, t));
+         if ((color >>> 24) >= 5) c.drawText(f, comp(ch, bold), at, 0, color, false);
          at += f.getWidth(comp(ch, bold));
       }
       c.getMatrices().pop();
