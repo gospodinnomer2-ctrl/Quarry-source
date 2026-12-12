@@ -166,6 +166,7 @@ public class MenuScreen extends Screen {
       if (themes) {
          int cardW = 106;
 
+         double phase = (double)(System.currentTimeMillis() % 4200L) / 4200.0;
          for (int i = 0; i < Config.THEME_COLORS.length; i++) {
             int bx = px + 16 + i % 4 * (cardW + 8);
             int by = this.clipTop + i / 4 * 76;
@@ -173,11 +174,18 @@ public class MenuScreen extends Screen {
             int c1 = Config.THEME_COLORS[i];
             int c2 = Config.THEME_COLORS2[i];
             panel(ctx, bx, by, cardW, 68, 16, selx ? -13819621 : -14411500, selx ? c1 : -13162207);
-            Ui.rrect(ctx, bx + cardW / 2 - 14, by + 9, 28, 28, 14, c1);
-            int gx = bx + cardW / 2 - 18;
-
-            for (int k = 0; k < 36; k++) {
-               Ui.fill(ctx, gx + k, by + 43, gx + k + 1, by + 46, Ui.lerp(c1, c2, (float)k / 35.0F));
+            int gx = bx + cardW / 2 - 27;
+            Ui.rrect(ctx, gx - 1, by + 8, 56, 29, 9, 0xAA101A28);
+            for (int k = 0; k < 54; k++) {
+               float u = (float)(((double)k / 54.0 + phase) % 1.0);
+               float wave = u < 0.5F ? u * 2.0F : (1.0F - u) * 2.0F;
+               int color = Ui.lerp(c1, c2, wave);
+               Ui.fill(ctx, gx + k, by + 10, gx + k + 1, by + 35, color);
+            }
+            Ui.rrect(ctx, gx - 1, by + 8, 56, 1, 1, selx ? 0xDFFFFFFF : 0x66FFFFFF);
+            if (selx) {
+               int border = Ui.lerp(c1, c2, (float)(0.5 + 0.5 * Math.sin(phase * Math.PI * 2.0)));
+               Ui.rrect(ctx, bx + 2, by + 2, cardW - 4, 2, 2, border);
             }
 
             String nmx = Config.THEME_NAMES[i];
@@ -314,16 +322,27 @@ public class MenuScreen extends Screen {
       a += ((on ? 1.0F : 0.0F) - a) * Math.min(1.0F, delta * 0.42F);
       this.anim.put(f[1], a);
 
-      if (!glass() && a > 0.02F) {
-         Ui.rrect(ctx, bx + 1, by + 1, w - 2, 34, 16, acc & 0x00FFFFFF | (int)(18.0F * a) << 24);
-      }
       panel(ctx, bx, by, w, 36, 13, hov ? 0xB52B4052 : 0x98202D3A,
          Ui.lerp(0xFF34495A, acc, a * 0.62F));
+      if (a > 0.015F) {
+         int tint = (int)(24.0F * a) << 24 | acc & 0x00FFFFFF;
+         Ui.rrect(ctx, bx + 2, by + 2, w - 4, 32, 11, tint);
+         int pieces = 12;
+         for (int k = 0; k < pieces; k++) {
+            float u = (float)k / (float)(pieces - 1);
+            int edge = Ui.lerp(Config.accent(), Config.accent2(), u);
+            int alpha = (int)(205.0F * a);
+            int line = edge & 0x00FFFFFF | alpha << 24;
+            int sx = bx + 7 + (w - 14) * k / pieces;
+            int ex = bx + 7 + (w - 14) * (k + 1) / pieces;
+            Ui.fill(ctx, sx, by + 1, ex, by + 3, line);
+         }
+         int glow = acc & 0x00FFFFFF | (int)(235.0F * a) << 24;
+         Ui.rrect(ctx, bx + 6, by + 7, 3, 22, 2, glow);
+         Ui.rrect(ctx, bx + 10, by + 7, 1, 22, 1, acc & 0x00FFFFFF | (int)(72.0F * a) << 24);
+      }
       if (glass() && hov) {
          Ui.rrect(ctx, bx + 2, by + 2, w - 4, 1, 1, 0x42FFFFFF);
-      }
-      if (a > 0.02F) {
-         Ui.rrect(ctx, bx + 7, by + 8, 2, 20, 1, acc & 0x00FFFFFF | (int)(210.0F * a) << 24);
       }
 
       menuDraw(ctx, f[2], bx + 16, by + 14, on ? 0xFFF4FAFF : 0xB7C6D3E0);
