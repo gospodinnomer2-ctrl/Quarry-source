@@ -309,18 +309,22 @@ public class Fx {
    }
 
 
+   public static boolean shouldReplaceVanillaSky() {
+      MinecraftClient mc = MinecraftClient.getInstance();
+      if (!Config.get("aurora") || mc.world == null || mc.player == null) return false;
+      if (!mc.world.getRegistryKey().getValue().getPath().equals("overworld")) return false;
+      if (!mc.world.isSkyVisible(mc.player.getBlockPos())) return false;
+      long day = mc.world.getTimeOfDay() % 24000L;
+      return day >= 12000L && day <= 23500L;
+   }
+
    private static void renderSky(WorldRenderContext ctx) {
       MinecraftClient mc = MinecraftClient.getInstance();
-      if (mc.world == null || mc.player == null || (!Config.get("aurora") && !Config.get("sky_shaders"))) return;
-      if (!mc.world.getRegistryKey().getValue().getPath().equals("overworld")) return;
-      if (!mc.world.isSkyVisible(mc.player.getBlockPos())) return;
+      if (!shouldReplaceVanillaSky()) return;
       long day = mc.world.getTimeOfDay() % 24000L;
-      if (day < 12000L || day > 23500L) return;
-      float night = Math.min(1.0F, (day - 12000L) / 1200.0F);
-      float fade = Math.min(1.0F, (23500L - day) / 1200.0F);
+      float night = Math.min(1.0F, (day - 12000L) / 900.0F);
+      float fade = Math.min(1.0F, (23500L - day) / 900.0F);
       float alpha = Math.max(0.0F, Math.min(night, fade));
-      float pitchFade = Math.max(0.0F, Math.min(1.0F, (55.0F - ctx.camera().getPitch()) / 28.0F));
-      alpha *= pitchFade;
       if (alpha < 0.02F) return;
 
       if (!auroraTextureLoaded && !auroraTextureFailed) {
@@ -341,27 +345,42 @@ public class Fx {
       MatrixStack matrices = ctx.matrixStack();
       if (consumers == null || matrices == null) return;
 
-      Vec3d cam = ctx.camera().getPos();
-      double yaw = Math.toRadians(ctx.camera().getYaw());
-      double fx = -Math.sin(yaw);
-      double fz = Math.cos(yaw);
-      double distance = 150.0;
-      double cx = fx * distance;
-      double cy = 43.0;
-      double cz = fz * distance;
-      double width = 310.0;
-      double height = width * 9.0 / 16.0;
-      int a = Math.round(245.0F * alpha);
+      // A camera-centred 360-degree cylinder: the panorama surrounds the player
+      // and remains world-fixed while the camera turns.
       matrices.push();
-      matrices.translate(cx, cy, cz);
-      matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)-yaw));
       Matrix4f matrix = matrices.peek().getPositionMatrix();
       VertexConsumer vc = consumers.getBuffer(RenderLayer.getEntityTranslucent(AURORA_TEXTURE));
-      vc.vertex(matrix, (float)-width/2, (float)-height/2, 0.0F).texture(0.0F, 1.0F).color(255,255,255,a).overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(15728880).normal(0.0F,0.0F,1.0F);
-      vc.vertex(matrix, (float)-width/2, (float)height/2, 0.0F).texture(0.0F, 0.0F).color(255,255,255,a).light(15728880);
-      vc.vertex(matrix, (float)width/2, (float)height/2, 0.0F).texture(1.0F, 0.0F).color(255,255,255,a).light(15728880);
-      vc.vertex(matrix, (float)width/2, (float)-height/2, 0.0F).texture(1.0F, 1.0F).color(255,255,255,a).light(15728880);
+      int a = Math.round(255.0F * alpha);
+      int segments = 96;
+      float radius = 190.0F;
+      float bottom = -54.0F;
+      float top = 142.0F;
+      for (int i = 0; i < segments; i++) {
+         double a0 = Math.PI * 2.0 * i / segments;
+         double a1 = Math.PI * 2.0 * (i + 1) / segments;
+         float x0 = (float)(Math.cos(a0) * radius);
+         float z0 = (float)(Math.sin(a0) * radius);
+         float x1 = (float)(Math.cos(a1) * radius);
+         float z1 = (float)(Math.sin(a1) * radius);
+         float u0 = (float)i / segments;
+         float u1 = (float)(i + 1) / segments;
+         skyVertex(vc, matrix, x0, bottom, z0, u0, 1.0F, a);
+         skyVertex(vc, matrix, x0, top, z0, u0, 0.0F, a);
+         skyVertex(vc, matrix, x1, top, z1, u1, 0.0F, a);
+         skyVertex(vc, matrix, x1, bottom, z1, u1, 1.0F, a);
+         // Reverse the face as well so the inside is visible with either winding.
+         skyVertex(vc, matrix, x1, bottom, z1, u1, 1.0F, a);
+         skyVertex(vc, matrix, x1, top, z1, u1, 0.0F, a);
+         skyVertex(vc, matrix, x0, top, z0, u0, 0.0F, a);
+         skyVertex(vc, matrix, x0, bottom, z0, u0, 1.0F, a);
+      }
       matrices.pop();
+   }
+
+   private static void skyVertex(VertexConsumer vc, Matrix4f matrix, float x, float y, float z, float u, float v, int alpha) {
+      vc.vertex(matrix, x, y, z).texture(u, v).color(255, 255, 255, alpha)
+         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV)
+         .light(15728880).normal(0.0F, 1.0F, 0.0F);
    }
 
    private static void render(WorldRenderContext ctx) {
@@ -651,17 +670,17 @@ public class Fx {
       boolean nether = mc.world.getRegistryKey().getValue().getPath().equals("the_nether");
       long day = mc.world.getTimeOfDay() % 24000L;
       boolean night = day > 13000L && day < 23000L;
-      if (Config.get("world_particles")) spawnAmbient(mc, p, 0x66D9FF, Config.setting("world_particles", "density"), 1.0, 2.2, 0.0, 1.8, 0.12, 5200L, 0.045, 3);
+      if (Config.get("world_particles")) spawnAmbient(mc, p, 0x66D9FF, Config.setting("world_particles", "density"), 1.0, 3.2, 0.0, 1.8, 0.12, 5200L, 0.16, 2);
       if (Config.get("sky_shaders")) spawnAmbient(mc, p, 0xDDEBFF, Config.setting("sky_shaders", "intensity"), 16.0, 28.0, 0.0, 0.0, 0.0, 9000L, 0.035, 2);
       if (Config.get("aurora") && night) spawnAmbient(mc, p, 0x65F5C4, Config.setting("aurora", "intensity"), 20.0, 29.0, 0.0, 0.02, 0.0, 7600L, 0.085, 5);
       if (Config.get("shooting_stars") && night && tick % Math.max(12, 72 / Config.setting("shooting_stars", "frequency")) == 0L)
          spawnAmbient(mc, p, 0xFFFFFF, 1, 22.0, 30.0, -0.12, -0.035, 0.02, 1500L, 0.12, 1);
-      if (Config.get("fireflies") && !nether) spawnAmbient(mc, p, 0xB9FF72, Config.setting("fireflies", "density"), 0.2, 2.8, 0.0, 0.025, 0.0, 4200L, 0.055, 4);
-      if (Config.get("ambient_dust")) spawnAmbient(mc, p, 0xC7D5E2, Config.setting("ambient_dust", "density"), 0.8, 3.8, 0.0, 0.008, 0.0, 6500L, 0.035, 3);
-      if (Config.get("falling_petals") && !nether) spawnAmbient(mc, p, 0xFF9FCB, Config.setting("falling_petals", "density"), 2.0, 8.0, 0.0, -0.045, 0.0, 5800L, 0.065, 4);
-      if (Config.get("moon_glow") && night) spawnAmbient(mc, p, 0xB8D8FF, Config.setting("moon_glow", "intensity"), 18.0, 27.0, 0.0, 0.0, 0.0, 8000L, 0.075, 4);
-      if (Config.get("sunset_colors") && (day > 11000L && day < 14000L || day > 22000L)) spawnAmbient(mc, p, 0xFFB36B, Config.setting("sunset_colors", "intensity"), 5.0, 12.0, 0.0, 0.012, 0.0, 5000L, 0.055, 3);
-      if (Config.get("nether_embers") && nether) spawnAmbient(mc, p, 0xFF7438, Config.setting("nether_embers", "density"), 0.2, 4.0, 0.0, 0.035, 0.0, 3800L, 0.06, 4);
+      if (Config.get("fireflies") && !nether) spawnAmbient(mc, p, 0xB9FF72, Config.setting("fireflies", "density"), 0.2, 2.8, 0.0, 0.025, 0.0, 5200L, 0.18, 3);
+      if (Config.get("ambient_dust")) spawnAmbient(mc, p, 0xC7D5E2, Config.setting("ambient_dust", "density"), 0.8, 3.8, 0.0, 0.008, 0.0, 6500L, 0.11, 2);
+      if (Config.get("falling_petals") && !nether) spawnAmbient(mc, p, 0xFF9FCB, Config.setting("falling_petals", "density"), 2.0, 8.0, 0.0, -0.045, 0.0, 5800L, 0.19, 3);
+      if (Config.get("moon_glow") && night) spawnAmbient(mc, p, 0xB8D8FF, Config.setting("moon_glow", "intensity"), 18.0, 27.0, 0.0, 0.0, 0.0, 8000L, 0.16, 3);
+      if (Config.get("sunset_colors") && (day > 11000L && day < 14000L || day > 22000L)) spawnAmbient(mc, p, 0xFFB36B, Config.setting("sunset_colors", "intensity"), 5.0, 12.0, 0.0, 0.012, 0.0, 5000L, 0.14, 2);
+      if (Config.get("nether_embers") && nether) spawnAmbient(mc, p, 0xFF7438, Config.setting("nether_embers", "density"), 0.2, 4.0, 0.0, 0.035, 0.0, 3800L, 0.17, 3);
    }
 
    private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
