@@ -100,8 +100,15 @@ public class Hud {
    }
 
    static void card(int x, int y, int w, int h, int r) {
-      Ui.rrectLow(G, x - 1, y + 2, w + 2, h, r + 1, 805306368);
-      Ui.panel(G, x, y, w, h, r, -1071967728, 788529151);
+      // Layered translucent surfaces create a lightweight frosted-glass look
+      // without an expensive full-screen blur pass.
+      Ui.rrectLow(G, x - 2, y + 3, w + 4, h + 2, r + 2, 0x30000000);
+      Ui.rrect(G, x, y, w, h, r, 0xA80A1422);
+      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x82152232);
+      Ui.rrect(G, x + 2, y + 2, w - 4, Math.max(2, Math.min(8, h / 3)), Math.max(1, r - 2), 0x1EFFFFFF);
+      Ui.rrect(G, x + 5, y + 1, Math.max(1, w - 10), 1, 1, 0x38FFFFFF);
+      Ui.rrect(G, x + 5, y + h - 2, Math.max(1, w - 10), 1, 1, 0x20FFFFFF);
+      Ui.rrect(G, x, y, w, h, r, 0x557DB9D8);
    }
 
    public static boolean scaleAt(double mx, double my, int dir) {
@@ -641,13 +648,13 @@ public class Hud {
       }
 
       if (!(p <= 0.01F) && !potRows.isEmpty()) {
-         int w = 70;
+         int w = 82;
 
          for (String[] r : potRows) {
-            w = Math.max(w, Ui.w(TR, r[0]) + Ui.w(TR, r[1]) + 54);
+            w = Math.max(w, Ui.w(TR, r[0]) + Ui.w(TR, r[1]) + 62);
          }
 
-         int h = 24 + potRows.size() * 15;
+         int h = 29 + potRows.size() * 18;
          double[] f = Config.HUD_POS.get("potions");
          int x = f != null ? (int)Math.round(f[0]) : 6 - Math.round((1.0F - p) * 16.0F);
          int y = f != null ? (int)Math.round(f[1]) : sh / 2 - 30;
@@ -659,19 +666,28 @@ public class Hud {
          hits.add(new Hud.Box("potions", x, y, pw, ph));
          begin(x, y, psc);
          Ui.GA = p;
-         card(x, y, w, h, 10);
-         Ui.rrect(G, x + 8, y + 7, 2, 8, 1, ACC);
-         Ui.text(G, TR, "Potions", x + 15, y + 6, ACC, 1.0F, true, false);
+         card(x, y, w, h, 11);
+         Ui.rrect(G, x + 9, y + 8, 2, 9, 1, ACC);
+         Ui.text(G, TR, "ACTIVE EFFECTS", x + 16, y + 7, 0xFFEAF5FF, 0.92F, true, false);
+         String total = String.valueOf(potRows.size());
+         int totalW = Ui.w(TR, total) + 10;
+         Ui.rrect(G, x + w - totalW - 8, y + 5, totalW, 15, 7, 0x335B9AC5);
+         Ui.draw(G, TR, total, x + w - totalW - 8 + (totalW - Ui.w(TR, total)) / 2, y + 9, ACC2, false);
+         Ui.rrect(G, x + 8, y + 24, w - 16, 1, 1, 0x25FFFFFF);
 
          for (int i = 0; i < potRows.size(); i++) {
             String[] r = potRows.get(i);
-            int ry = y + 22 + i * 15;
+            int ry = y + 28 + i * 18;
             int iconColor = potCols.get(i);
-            Ui.rrect(G, x + 8, ry, 15, 15, 5, iconColor & 0x55FFFFFF | 0x66000000);
+            Ui.rrect(G, x + 8, ry, 16, 16, 5, (iconColor & 0x00FFFFFF) | 0x55000000);
+            Ui.rrect(G, x + 8, ry, 16, 16, 5, (iconColor & 0x00FFFFFF) | 0x33000000);
             Sprite effectSprite = mc.getStatusEffectSpriteManager().getSprite(potIcons.get(i));
-            ctx.drawSpriteStretched(RenderLayer::getGuiTextured, effectSprite, x + 9, ry + 1, 13, 13);
-            Ui.draw(G, TR, r[0], x + 27, ry + 1, -1, false);
-            Ui.draw(G, TR, r[1], x + w - 9 - Ui.w(TR, r[1]), ry + 1, r[2].equals("1") ? -30070 : -5202544, false);
+            ctx.drawSpriteStretched(RenderLayer::getGuiTextured, effectSprite, x + 9, ry + 1, 14, 14);
+            Ui.draw(G, TR, r[0], x + 30, ry + 5, 0xFFF1F6FC, false);
+            Ui.draw(G, TR, r[1], x + w - 9 - Ui.w(TR, r[1]), ry + 5, r[2].equals("1") ? 0xFFFF9B8E : 0xFFB8C9D9, false);
+            if (i + 1 < potRows.size()) {
+               Ui.rrect(G, x + 30, ry + 17, w - 40, 1, 1, 0x16FFFFFF);
+            }
          }
 
          Ui.GA = 1.0F;
