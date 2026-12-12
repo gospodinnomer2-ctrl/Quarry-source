@@ -434,6 +434,12 @@ public class Config {
       {"Visuals", "ember_rings", "Ember Rings", "Тёплые искры в Нижнем мире"},
       {"Visuals", "cloud_wisps", "Cloud Wisps", "Лёгкие небесные частицы высоко над землёй"},
       {"Visuals", "crystal_shards", "Crystal Shards", "Холодные кристальные частицы в пещерах"},
+      {"Visuals", "orbiting_orbs", "Orbiting Orbs", "Три светящихся сферы вращаются вокруг игрока по разным орбитам"},
+      {"Visuals", "rune_glyphs", "Rune Glyphs", "Парящие рунические знаки из геометрических линий и колец"},
+      {"Visuals", "water_ripples", "Water Ripples", "Круговые волны расходятся по поверхности воды рядом с игроком"},
+      {"Visuals", "meteor_trails", "Meteor Trails", "Редкие яркие метеоры с длинным затухающим следом ночью"},
+      {"Visuals", "frost_crystals", "Frost Crystals", "Острые ледяные кристаллы медленно вращаются в холодных биомах"},
+      {"Visuals", "solar_halo", "Solar Halo", "Мягкие солнечные кольца и блики высоко над землёй"},
       {
             "Helper",
             "autoswap",
