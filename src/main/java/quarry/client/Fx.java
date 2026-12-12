@@ -42,6 +42,7 @@ public class Fx {
    private static double kh = 1.8;
    public static int kills = 0;
    private static final List<Fx.Item> ITEMS = new ArrayList<>();
+   private static final List<double[]> AMBIENT = new ArrayList<>();
    private static final ArrayDeque<double[]> TRAIL = new ArrayDeque<>();
    private static final List<double[]> CIRCLES = new ArrayList<>();
    private static double RX;
@@ -228,6 +229,7 @@ public class Fx {
       ClientPlayerEntity p = mc.player;
       if (p != null && mc.world != null) {
          boolean ground = p.isOnGround();
+         ambientTick(mc, p);
          if (Config.get("jumpcircles") && wasGround && !ground && p.getVelocity().y > 0.2 && !p.isTouchingWater()) {
             CIRCLES.add(new double[]{p.getX(), p.getY() + 0.03, p.getZ(), (double)System.currentTimeMillis()});
             if (CIRCLES.size() > 8) {
@@ -321,7 +323,8 @@ public class Fx {
             boolean outline = bhr != null && Config.get("blockoutline");
             boolean bursts = !KILLS.isEmpty() && Config.get("killfx");
             boolean hitsOn = !HITS.isEmpty() && Config.get("hit_fx");
-            if (circles || ribbon || sparks || outline || bursts || hitsOn) {
+            boolean ambientOn = !AMBIENT.isEmpty();
+            if (circles || ribbon || sparks || outline || bursts || hitsOn || ambientOn) {
                Vec3d cam = ctx.camera().getPos();
                float pt = mc.getRenderTickCounter().getTickDelta(false);
                double time = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
@@ -336,6 +339,22 @@ public class Fx {
                UY = RZ * lx - RX * lz;
                UZ = RX * ly;
                ITEMS.clear();
+               if (ambientOn) {
+                  long nowA = System.currentTimeMillis();
+                  Iterator<double[]> ai = AMBIENT.iterator();
+                  while (ai.hasNext()) {
+                     double[] a = ai.next();
+                     double age = (double)(nowA - (long)a[6]) / a[7];
+                     if (age >= 1.0) {
+                        ai.remove();
+                     } else {
+                        double fade = Math.min(1.0, age * 7.0) * Math.min(1.0, (1.0 - age) * 4.0);
+                        double pulse = 0.78 + 0.22 * Math.sin(age * 18.0 + a[9]);
+                        disc(a[0] + a[3] * age - cam.x, a[1] + a[4] * age - cam.y, a[2] + a[5] * age - cam.z,
+                           a[9] * (0.72 + 0.28 * pulse), (int)a[8], (float)(fade * pulse * 0.82));
+                     }
+                  }
+               }
                if (circles) {
                   int mode = Config.setting("jumpcircles", "color");
                   double size = (double)Config.setting("jumpcircles", "size") / 10.0;
@@ -555,6 +574,43 @@ public class Fx {
                }
             }
          }
+      }
+   }
+
+
+   private static void ambientTick(MinecraftClient mc, ClientPlayerEntity p) {
+      long tick = mc.world.getTime();
+      boolean nether = mc.world.getRegistryKey().getValue().getPath().equals("the_nether");
+      long day = mc.world.getTimeOfDay() % 24000L;
+      boolean night = day > 13000L && day < 23000L;
+      if (Config.get("world_particles")) spawnAmbient(mc, p, 0x66D9FF, Config.setting("world_particles", "density"), 1.0, 2.2, 0.0, 1.8, 0.12, 5200L, 0.045, 3);
+      if (Config.get("sky_shaders")) spawnAmbient(mc, p, 0xDDEBFF, Config.setting("sky_shaders", "intensity"), 16.0, 28.0, 0.0, 0.0, 0.0, 9000L, 0.035, 2);
+      if (Config.get("aurora") && night) spawnAmbient(mc, p, 0x65F5C4, Config.setting("aurora", "intensity"), 20.0, 29.0, 0.0, 0.02, 0.0, 7600L, 0.085, 5);
+      if (Config.get("shooting_stars") && night && tick % Math.max(12, 72 / Config.setting("shooting_stars", "frequency")) == 0L)
+         spawnAmbient(mc, p, 0xFFFFFF, 1, 22.0, 30.0, -0.12, -0.035, 0.02, 1500L, 0.12, 1);
+      if (Config.get("fireflies") && !nether) spawnAmbient(mc, p, 0xB9FF72, Config.setting("fireflies", "density"), 0.2, 2.8, 0.0, 0.025, 0.0, 4200L, 0.055, 4);
+      if (Config.get("ambient_dust")) spawnAmbient(mc, p, 0xC7D5E2, Config.setting("ambient_dust", "density"), 0.8, 3.8, 0.0, 0.008, 0.0, 6500L, 0.035, 3);
+      if (Config.get("falling_petals") && !nether) spawnAmbient(mc, p, 0xFF9FCB, Config.setting("falling_petals", "density"), 2.0, 8.0, 0.0, -0.045, 0.0, 5800L, 0.065, 4);
+      if (Config.get("moon_glow") && night) spawnAmbient(mc, p, 0xB8D8FF, Config.setting("moon_glow", "intensity"), 18.0, 27.0, 0.0, 0.0, 0.0, 8000L, 0.075, 4);
+      if (Config.get("sunset_colors") && (day > 11000L && day < 14000L || day > 22000L)) spawnAmbient(mc, p, 0xFFB36B, Config.setting("sunset_colors", "intensity"), 5.0, 12.0, 0.0, 0.012, 0.0, 5000L, 0.055, 3);
+      if (Config.get("nether_embers") && nether) spawnAmbient(mc, p, 0xFF7438, Config.setting("nether_embers", "density"), 0.2, 4.0, 0.0, 0.035, 0.0, 3800L, 0.06, 4);
+   }
+
+   private static void spawnAmbient(MinecraftClient mc, ClientPlayerEntity p, int color, int density, double minY, double maxY,
+                                    double vx, double vy, double vz, long life, double size, int interval) {
+      if (mc.world.getTime() % interval != 0L || AMBIENT.size() > 260) return;
+      int amount = Math.max(1, Math.min(5, density));
+      for (int i = 0; i < amount && AMBIENT.size() < 280; i++) {
+         double angle = mc.world.getRandom().nextDouble() * Math.PI * 2.0;
+         double radius = 5.0 + mc.world.getRandom().nextDouble() * 18.0;
+         double x = p.getX() + Math.cos(angle) * radius;
+         double z = p.getZ() + Math.sin(angle) * radius;
+         double y = p.getY() + minY + mc.world.getRandom().nextDouble() * Math.max(0.1, maxY - minY);
+         double jx = vx == 0.0 ? (mc.world.getRandom().nextDouble() - 0.5) * 0.025 : vx;
+         double jz = vz == 0.0 ? (mc.world.getRandom().nextDouble() - 0.5) * 0.025 : vz;
+         double jy = vy + (mc.world.getRandom().nextDouble() - 0.5) * 0.018;
+         AMBIENT.add(new double[]{x, y, z, jx, jy, jz, (double)System.currentTimeMillis(), (double)life,
+            (double)color, size * (0.7 + mc.world.getRandom().nextDouble() * 0.6)});
       }
    }
 
