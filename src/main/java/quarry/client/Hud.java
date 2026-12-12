@@ -100,33 +100,21 @@ public class Hud {
    }
 
    static void card(int x, int y, int w, int h, int r) {
-      // Animated glass material: layered tint, beveled rim, soft reflections and a slow specular sweep.
-      // This is deliberately HUD-local (no framebuffer capture / full-screen blur), so it stays lightweight.
-      long now = System.currentTimeMillis();
-      float phase = (now % 5200L) / 5200.0F;
-      float sweep = (float)(Math.sin(phase * Math.PI * 2.0) * 0.5 + 0.5);
-      int inset = Math.max(2, Math.min(5, h / 5));
-      int innerW = Math.max(1, w - inset * 2);
-
-      Ui.rrectLow(G, x - 3, y + 4, w + 6, h + 3, r + 3, 0x28000000);
-      // Cool outer bevel and deep tinted glass body.
-      Ui.rrect(G, x, y, w, h, r, 0x887FCBEE);
-      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0xB9091727);
-      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x9B14283B);
-      // Broad, faint top reflection and lower cool bounce.
-      G.fillGradient(x + 4, y + 3, x + w - 4, y + Math.max(5, h / 2), 0x20FFFFFF, 0x030D9BCB);
-      G.fillGradient(x + 4, y + h / 2, x + w - 4, y + h - 3, 0x020B6F9D, 0x1807B8E8);
-      // Animated narrow reflection travelling across the glass.
-      int shineW = Math.max(5, Math.min(w / 4, 22));
-      int shineX = x + 3 + Math.round((innerW - shineW) * sweep);
-      if (h >= 15 && w >= 28) {
-         G.fillGradient(shineX, y + 3, Math.min(x + w - 3, shineX + shineW), y + h - 3, 0x12FFFFFF, 0x00FFFFFF);
-         Ui.rrect(G, shineX, y + 3, Math.min(shineW, x + w - 3 - shineX), 1, 1, 0x48FFFFFF);
+      // Neutral, nearly-clear glass. No theme tint, drop shadow, or moving shine.
+      // The raised rim and paired edge highlights create a static glass bevel.
+      Ui.rrect(G, x, y, w, h, r, 0x66F4FAFF);
+      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x1DFFFFFF);
+      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x100A1722);
+      // Broad, very faint reflection: soft glass sheen rather than a travelling stripe.
+      if (h >= 12 && w >= 12) {
+         G.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x16FFFFFF, 0x04FFFFFF);
+         G.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x02000000, 0x08000000);
       }
-      // Fine inner bevels give the panel a glass edge instead of a flat translucent rectangle.
-      Ui.rrect(G, x + 4, y + 2, Math.max(1, w - 8), 1, 1, 0x48FFFFFF);
-      Ui.rrect(G, x + 4, y + h - 3, Math.max(1, w - 8), 1, 1, 0x287BC9F2);
-      Ui.rrect(G, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x247BC9F2);
+      // Raised polished bevel: bright upper/left edge, subtle darker lower/right edge.
+      Ui.rrect(G, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x70FFFFFF);
+      Ui.rrect(G, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x38FFFFFF);
+      Ui.rrect(G, x + 4, y + h - 2, Math.max(1, w - 8), 1, 1, 0x28FFFFFF);
+      Ui.rrect(G, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x18000000);
    }
 
    public static boolean scaleAt(double mx, double my, int dir) {
