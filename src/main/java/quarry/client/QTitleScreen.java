@@ -19,8 +19,8 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 public class QTitleScreen extends Screen {
    private static final String[] NAMES = new String[]{"Singleplayer", "Multiplayer", "Settings", "Language", "Quit"};
    private static final String[] ICONS = new String[]{"person", "people", "gear", "globe", "power"};
-   private static final int B = 40;
-   private static final int GAP = 14;
+   private static final int B = 46;
+   private static final int GAP = 12;
    private final Smooth[] hov = new Smooth[5];
    private final Smooth px = new Smooth();
    private final Smooth py = new Smooth();
@@ -47,12 +47,12 @@ public class QTitleScreen extends Screen {
    }
 
    private int bx(int i) {
-      int total = NAMES.length * 40 + (NAMES.length - 1) * 14;
-      return this.width / 2 - total / 2 + i * 54;
+      int total = NAMES.length * B + (NAMES.length - 1) * GAP;
+      return this.width / 2 - total / 2 + i * (B + GAP);
    }
 
    private int by() {
-      return this.height / 2 + 16;
+      return this.height / 2 + 20;
    }
 
    private static float ease(float x) {
@@ -102,7 +102,7 @@ public class QTitleScreen extends Screen {
          if (!(in <= 0.01F)) {
             int x = this.bx(i);
             int y = this.by() + Math.round((1.0F - in) * 18.0F);
-            boolean over = in > 0.9F && mx >= x && mx < x + 40 && my >= this.by() && my < this.by() + 40;
+            boolean over = in > 0.9F && mx >= x && mx < x + B && my >= this.by() && my < this.by() + B;
             if (over) {
                hover = i;
             }
@@ -110,17 +110,17 @@ public class QTitleScreen extends Screen {
             float h = this.hov[i].to(over ? 1.0F : 0.0F, 14.0F);
             Ui.GA = in;
             if (h > 0.02F) {
-               Ui.rrectLow(g, x - 4, y - 4, 48, 48, 24, acc & 16777215 | (int)(h * 70.0F) << 24);
+               Ui.rrectLow(g, x - 4, y - 4, 54, 54, 27, acc & 16777215 | (int)(h * 70.0F) << 24);
             }
 
             g.getMatrices().push();
             float s = 1.0F + 0.1F * h;
-            g.getMatrices().translate((float)x + 20.0F, (float)y + 20.0F, 0.0F);
+            g.getMatrices().translate((float)x + 23.0F, (float)y + 23.0F, 0.0F);
             g.getMatrices().scale(s, s, 1.0F);
-            g.getMatrices().translate(-20.0F, -20.0F, 0.0F);
-            Ui.rrect(g, 0, 0, 40, 40, 20, Ui.lerp(1477448736, acc & 16777215 | -939524096, h));
+            g.getMatrices().translate(-23.0F, -23.0F, 0.0F);
+            Ui.rrect(g, 0, 0, 46, 46, 23, Ui.lerp(1477448736, acc & 16777215 | -939524096, h));
             Ui.rrect(g, 0, 0, 40, 1, 0, 0);
-            Ui.glyph(g, ICONS[i], 10, 10, 20, Ui.lerp(-1512718, -1, h));
+            Ui.glyph(g, ICONS[i], 12, 12, 22, Ui.lerp(-1512718, -1, h));
             g.getMatrices().pop();
             Ui.GA = 1.0F;
          }
@@ -174,7 +174,7 @@ public class QTitleScreen extends Screen {
          for (int i = 0; i < NAMES.length; i++) {
             int x = this.bx(i);
             int y = this.by();
-            if (mx >= (double)x && mx < (double)(x + 40) && my >= (double)y && my < (double)(y + 40)) {
+            if (mx >= (double)x && mx < (double)(x + B) && my >= (double)y && my < (double)(y + B)) {
                switch (i) {
                   case 0:
                      mc.setScreen(new SelectWorldScreen(this));
