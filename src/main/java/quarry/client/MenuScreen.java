@@ -14,8 +14,8 @@ import net.minecraft.client.gui.screen.Screen;
 public class MenuScreen extends Screen {
    private static final String[] TAB_CAT = new String[]{"Visuals", "Interface", "Helper"};
    private static final String[] TAB_RU = new String[]{"Visuals", "HUD", "Utilities"};
-   private static final int W = 560;
-   private static final int H = 340;
+   private static final int W = 480;
+   private static final int H = 300;
    private static final int SIDE_W = 214;
    private static int tab = 0;
    private static int page = 0;
@@ -94,25 +94,15 @@ public class MenuScreen extends Screen {
       ctx.getMatrices().translate((float)this.width / 2.0F, (float)this.height / 2.0F, 0.0F);
       ctx.getMatrices().scale(sc, sc, 1.0F);
       ctx.getMatrices().translate((float)(-this.width) / 2.0F, (float)(-this.height) / 2.0F, 0.0F);
-      int px = (this.width - W) / 2;
-      int py = (this.height - H) / 2 - 24;
-      Ui.shadow(ctx, px, py, W, H, 20);
-      Ui.panel(ctx, px, py, W, H, 20, 0xF20B111D, 0xFF26384D);
+      int px = (this.width - 480) / 2;
+      int py = (this.height - 300) / 2 - 24;
+      Ui.shadow(ctx, px, py, 480, 300, 18);
+      Ui.panel(ctx, px, py, 480, 300, 18, -266726896, -12899549);
       if (xmas && Config.setting("christmas", "garland") == 1) {
          this.garland(ctx, px, py);
       }
 
-      // Quarry Nebula brand header and active module counter.
-      Ui.rrect(ctx, px + 16, py + 12, 5, 22, 2, acc);
-      Ui.text(ctx, this.textRenderer, "QUARRY", px + 29, py + 13, -1, 1.05F, true, false);
-      int activeCount = 0;
-      for (String[] feature : Config.FEATURES) if (Config.get(feature[1])) activeCount++;
-      String activeLabel = activeCount + " ACTIVE";
-      int activeWidth = Ui.w(this.textRenderer, activeLabel) + 16;
-      Ui.panel(ctx, px + W - activeWidth - 190, py + 13, activeWidth, 20, 10, 0xFF142234, 0xFF26384D);
-      Ui.draw(ctx, this.textRenderer, activeLabel, px + W - activeWidth - 182, py + 19, acc, false);
-
-      int tx = px + 104;
+      int tx = px + 22;
 
       for (int i = 0; i < TAB_RU.length; i++) {
          boolean sel = tab == i && page == 0 && this.query.isEmpty();
@@ -137,7 +127,7 @@ public class MenuScreen extends Screen {
          }
       }
 
-      int sbx = px + W - 176;
+      int sbx = px + 480 - 176;
       int sby = py + 11;
       int sbw = 156;
       Ui.panel(ctx, sbx, sby, sbw, 24, 12, -14411500, this.searching ? acc : -12899549);
@@ -150,9 +140,9 @@ public class MenuScreen extends Screen {
       }
 
       this.hits.add(new MenuScreen.Hit(sbx, sby, sbw, 24, () -> this.searching = true, null, false));
-      Ui.fill(ctx, px + 16, py + 46, px + W - 16, py + 47, -12899549);
+      Ui.fill(ctx, px + 16, py + 46, px + 480 - 16, py + 47, -12899549);
       this.clipTop = py + 56;
-      this.clipBottom = py + H - 12;
+      this.clipBottom = py + 300 - 12;
       ctx.enableScissor(px + 8, this.clipTop, px + 480 - 8, this.clipBottom);
       boolean themes = page == 1 && this.query.isEmpty();
       if (themes) {
@@ -180,7 +170,7 @@ public class MenuScreen extends Screen {
 
          this.maxScroll = 0;
       } else {
-         List<String[]> shown = new ArrayList<>();
+         List shown = new ArrayList<>();
          String q = this.query.toLowerCase();
 
          for (String[] f : Config.FEATURES) {
@@ -189,9 +179,9 @@ public class MenuScreen extends Screen {
             }
          }
 
-         int cardW = 260;
+         int cardW = 220;
          int rowsN = (shown.size() + 1) / 2;
-         this.maxScroll = Math.max(0, rowsN * 50 - (this.clipBottom - this.clipTop) + 4);
+         this.maxScroll = Math.max(0, rowsN * 44 - (this.clipBottom - this.clipTop) + 4);
          this.scroll = Math.max(0, Math.min(this.maxScroll, this.scroll));
          if (shown.isEmpty()) {
             Ui.draw(ctx, this.textRenderer, "Nothing found", px + 18, this.clipTop + 8, -7505040, false);
@@ -199,8 +189,8 @@ public class MenuScreen extends Screen {
 
          for (int n = 0; n < shown.size(); n++) {
             int bx = px + 16 + n % 2 * (cardW + 8);
-            int by = this.clipTop + n / 2 * 50 - this.scroll;
-            if (by + 42 >= this.clipTop && by <= this.clipBottom) {
+            int by = this.clipTop + n / 2 * 44 - this.scroll;
+            if (by + 36 >= this.clipTop && by <= this.clipBottom) {
                this.card(ctx, shown.get(n), bx, by, cardW, mouseX, mouseY, delta, acc);
             }
          }
@@ -216,7 +206,7 @@ public class MenuScreen extends Screen {
       int dw = 106;
       int dh = 46;
       int dx = (this.width - dw) / 2;
-      int dy = py + H + 14;
+      int dy = py + 300 + 14;
       Ui.shadow(ctx, dx, dy, dw, dh, 18);
       Ui.panel(ctx, dx, dy, dw, dh, 18, -266726896, -12899549);
       String[] dockIcons = new String[]{"gear", "palette"};
@@ -226,9 +216,8 @@ public class MenuScreen extends Screen {
          boolean selx = page == i;
          Ui.rrect(ctx, bx, dy + 6, 34, 34, 17, selx ? acc : -14937071);
          Ui.glyph(ctx, dockIcons[i], bx + 8, dy + 14, 18, selx ? -16051946 : -5202544);
-         int dockIndex = i;
          this.hits.add(new MenuScreen.Hit(bx, dy + 6, 34, 34, () -> {
-            page = dockIndex;
+            page = i;
             this.query = "";
             this.scroll = 0;
          }, null, false));
@@ -308,20 +297,20 @@ public class MenuScreen extends Screen {
       if (a > 0.02F) {
          for (int k = 6; k >= 1; k--) {
             int al = (int)(46.0 * (1.0 - (double)k / 7.0) * (double)a);
-            Ui.rrectLow(ctx, bx - k, by - k, w + 2 * k, 42 + 2 * k, 18 + k, acc & 16777215 | al << 24);
+            Ui.rrectLow(ctx, bx - k, by - k, w + 2 * k, 36 + 2 * k, 18 + k, acc & 16777215 | al << 24);
          }
       }
 
-      Ui.panel(ctx, bx, by, w, 42, 16, hov ? 0xFF1B2A3B : 0xE9141E2B, Ui.lerp(0xFF26384D, acc, a * 0.72F));
+      Ui.panel(ctx, bx, by, w, 36, 18, hov ? -13754342 : -14411500, Ui.lerp(hov ? -11913685 : -13162207, acc, a * 0.85F));
       if (a > 0.02F) {
-         Ui.rrect(ctx, bx + 8, by + 11, 3, 20, 2, acc & 16777215 | (int)(255.0F * a) << 24);
+         Ui.rrect(ctx, bx + 7, by + 9, 3, 18, 1, acc & 16777215 | (int)(255.0F * a) << 24);
       }
 
-      Ui.draw(ctx, this.textRenderer, f[2], bx + 18, by + 17, on ? -1 : 0xFF9AA9BB, false);
-      int tx = bx + w - 48;
-      int ty = by + 13;
-      Ui.rrect(ctx, tx, ty, 36, 16, 8, Ui.lerp(0xFF344255, acc, a));
-      Ui.rrect(ctx, tx + 2 + Math.round(a * 20.0F), ty + 2, 12, 12, 6, -1);
+      Ui.draw(ctx, this.textRenderer, f[2], bx + 16, by + 14, on ? -1 : -7505040, false);
+      int tx = bx + w - 46;
+      int ty = by + 10;
+      Ui.rrect(ctx, tx, ty, 34, 16, 8, Ui.lerp(-12965085, acc, a));
+      Ui.rrect(ctx, tx + 2 + Math.round(a * 18.0F), ty + 2, 12, 12, 6, -1);
       if (Config.SETTINGS.containsKey(f[1])) {
          for (int i = 0; i < 3; i++) {
             Ui.fill(ctx, tx - 16 + i * 4, by + 17, tx - 14 + i * 4, by + 19, -7505040);
@@ -332,7 +321,7 @@ public class MenuScreen extends Screen {
          this.tip = f[3];
       }
 
-      this.hits.add(new MenuScreen.Hit(bx, by, w, 42, () -> Config.toggle(f[1]), () -> this.settingsFor = f[1].equals(this.settingsFor) ? null : f[1], true));
+      this.hits.add(new MenuScreen.Hit(bx, by, w, 36, () -> Config.toggle(f[1]), () -> this.settingsFor = f[1].equals(this.settingsFor) ? null : f[1], true));
    }
 
    private void drawSettings(DrawContext ctx, int px, int py, int acc) {
@@ -347,7 +336,7 @@ public class MenuScreen extends Screen {
       if (feat == null) {
          this.settingsFor = null;
       } else {
-         List<Config.Setting> list = Config.SETTINGS.getOrDefault(this.settingsFor, List.of());
+         List list = Config.SETTINGS.getOrDefault(this.settingsFor, List.of());
          int ph = 46;
 
          for (Config.Setting s : list) {
