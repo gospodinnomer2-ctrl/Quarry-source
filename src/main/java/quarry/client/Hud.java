@@ -100,21 +100,20 @@ public class Hud {
    }
 
    static void card(int x, int y, int w, int h, int r) {
-      // Neutral, nearly-clear glass. No theme tint, drop shadow, or moving shine.
-      // The raised rim and paired edge highlights create a static glass bevel.
-      Ui.rrect(G, x, y, w, h, r, 0x66F4FAFF);
-      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x1DFFFFFF);
-      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x100A1722);
-      // Broad, very faint reflection: soft glass sheen rather than a travelling stripe.
+      // Clear neutral glass: the material is independent from the selected accent theme.
+      // No shadow, animated stripe, or opaque backing; depth comes from a fine static bevel.
+      Ui.rrect(G, x, y, w, h, r, 0x52F5FAFF);
+      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x16FFFFFF);
+      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x0C101820);
       if (h >= 12 && w >= 12) {
-         G.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x16FFFFFF, 0x04FFFFFF);
-         G.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x02000000, 0x08000000);
+         G.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x12FFFFFF, 0x02FFFFFF);
+         G.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x01000000, 0x06000000);
       }
-      // Raised polished bevel: bright upper/left edge, subtle darker lower/right edge.
-      Ui.rrect(G, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x70FFFFFF);
-      Ui.rrect(G, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x38FFFFFF);
-      Ui.rrect(G, x + 4, y + h - 2, Math.max(1, w - 8), 1, 1, 0x28FFFFFF);
-      Ui.rrect(G, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x18000000);
+      // Micro-bevel: crisp upper rim, refracted side edges, faint lower rim.
+      Ui.rrect(G, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x62FFFFFF);
+      Ui.rrect(G, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x30FFFFFF);
+      Ui.rrect(G, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x16000000);
+      Ui.rrect(G, x + 4, y + h - 2, Math.max(1, w - 8), 1, 1, 0x22FFFFFF);
    }
 
    public static boolean scaleAt(double mx, double my, int dir) {
@@ -556,8 +555,9 @@ public class Hud {
             Ui.rrect(ctx, tx + 6, ty + 8, 2, 8, 1, acc);
             Ui.draw(ctx, tr, tgtName, tx + 13, ty + 8, -1, false);
             Ui.draw(ctx, tr, ds, tx + wx - 10 - Ui.w(tr, ds), ty + 8, acc, false);
-            Ui.rrect(ctx, tx + 10, ty + 22, wx - 20, 8, 4, -14275782);
-            Ui.rrect(ctx, tx + 10, ty + 22, Math.max(4, Math.round((float)(wx - 20) * frac)), 8, 4, hc);
+            Ui.rrect(ctx, tx + 10, ty + 22, wx - 20, 8, 4, 0x55304050);
+            int hpw = Math.max(4, Math.round((float)(wx - 20) * frac));
+            G.fillGradient(tx + 10, ty + 22, tx + 10 + hpw, ty + 30, Ui.lerp(hc, 0xFFBDE9FF, 0.16F), hc);
             Ui.draw(ctx, tr, hs, tx + 13, ty + 40, -6641480, false);
             Ui.GA = 1.0F;
             end();
@@ -782,8 +782,11 @@ public class Hud {
 
    private static void key(String id, String s, int x, int y, int w, int h, boolean down) {
       float p = sm("k_" + id).to(down ? 1.0F : 0.0F, 26.0F);
-      Ui.rrect(G, x, y, w, h, 7, Ui.lerp(-1071967728, ACC, p));
-      int tc = Ui.lerp(-1, -16506069, p);
+      card(x, y, w, h, 7);
+      if (p > 0.01F) {
+         Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, 6, (ACC & 0x00FFFFFF) | Math.round(42.0F * p) << 24);
+      }
+      int tc = Ui.lerp(0xFFF2F7FC, 0xFFFFFFFF, p);
       if (s.isEmpty()) {
          Ui.rrect(G, x + w / 2 - 12, y + h / 2 - 1, 24, 2, 1, tc);
       } else {
@@ -824,7 +827,7 @@ public class Hud {
             int col = Ui.lerp(ACC, ACC2, u);
             Ui.GA = p;
             if (bg) {
-               Ui.rrect(G, px, py, w, 14, 6, -1071967728);
+               card(px, py, w, 14, 6);
             }
 
             Ui.draw(G, TR, fx[2], px + 7, py + 3, col, false);
@@ -930,11 +933,11 @@ public class Hud {
                Ui.GA = p;
                Hud.card(px, py, w, 17, 8);
                Ui.rrect(Hud.G, px + 5, py + 4, 2, 9, 1, Hud.ACC);
-               Ui.draw(Hud.G, Hud.TR, t[0], px + 11, py + 5, 0xFFB7C9DA, false);
+               Ui.draw(Hud.G, Hud.TR, t[0], px + 11, py + 5, 0xFFD4E0EA, false);
                if (!t[1].isEmpty()) {
                   int dividerX = px + 11 + Ui.w(Hud.TR, t[0]) + 4;
-                  Ui.rrect(Hud.G, dividerX, py + 5, 1, 7, 0, 0x44FFFFFF);
-                  Ui.draw(Hud.G, Hud.TR, t[1], dividerX + 5, py + 5, 0xFFF4F8FF, false);
+                  Ui.rrect(Hud.G, dividerX, py + 4, 1, 9, 0, 0x30FFFFFF);
+                  Ui.draw(Hud.G, Hud.TR, t[1], dividerX + 5, py + 5, 0xFFF9FCFF, false);
                }
 
                Ui.GA = 1.0F;
