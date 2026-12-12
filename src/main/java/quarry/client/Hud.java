@@ -100,20 +100,37 @@ public class Hud {
    }
 
    static void card(int x, int y, int w, int h, int r) {
-      // Clear neutral glass: the material is independent from the selected accent theme.
-      // No shadow, animated stripe, or opaque backing; depth comes from a fine static bevel.
-      Ui.rrect(G, x, y, w, h, r, 0x52F5FAFF);
-      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x16FFFFFF);
-      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x0C101820);
+      // Optical-glass treatment: cool, almost colourless cyan transmission with a raised double rim.
+      // The accent theme does not tint the glass. No shadow or animated sweep.
+      Ui.rrect(G, x, y, w, h, r, 0x3A9EDBFF);
+      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x18E9FAFF);
+      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x0C183044);
       if (h >= 12 && w >= 12) {
-         G.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x12FFFFFF, 0x02FFFFFF);
-         G.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x01000000, 0x06000000);
+         // Broad static light transmission and a subtle cool lower-edge refraction.
+         G.fillGradient(x + 3, y + 2, x + w - 3, y + Math.max(4, h / 2), 0x20FFFFFF, 0x04D9F5FF);
+         G.fillGradient(x + 3, y + h / 2, x + w - 3, y + h - 2, 0x020C2438, 0x0C79CDEB);
       }
-      // Micro-bevel: crisp upper rim, refracted side edges, faint lower rim.
-      Ui.rrect(G, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x62FFFFFF);
-      Ui.rrect(G, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x30FFFFFF);
-      Ui.rrect(G, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x16000000);
-      Ui.rrect(G, x + 4, y + h - 2, Math.max(1, w - 8), 1, 1, 0x22FFFFFF);
+      // Fine double bevel: bright upper/left glass edge, cool lower edge, darker right refraction.
+      Ui.rrect(G, x + 4, y + 1, Math.max(1, w - 8), 1, 1, 0x78FFFFFF);
+      Ui.rrect(G, x + 2, y + 3, 1, Math.max(1, h - 6), 1, 0x48FFFFFF);
+      Ui.rrect(G, x + w - 3, y + 3, 1, Math.max(1, h - 6), 1, 0x2494DDF5);
+      Ui.rrect(G, x + 4, y + h - 2, Math.max(1, w - 8), 1, 1, 0x3A9EDBFF);
+      if (w > 30 && h > 18) {
+         Ui.rrect(G, x + 5, y + 4, Math.max(1, w - 10), 1, 1, 0x12FFFFFF);
+      }
+   }
+
+   private static int translucentText(int color) {
+      int alpha = color >>> 24 & 255;
+      return (Math.round(alpha * 0.80F) << 24) | (color & 0x00FFFFFF);
+   }
+
+   private static void drawText(DrawContext ctx, TextRenderer renderer, String value, int x, int y, int color, boolean shadow) {
+      Ui.draw(ctx, renderer, value, x, y, translucentText(color), shadow);
+   }
+
+   private static void drawScaledText(DrawContext ctx, TextRenderer renderer, String value, int x, int y, int color, float scale, boolean bold, boolean shadow) {
+      Ui.text(ctx, renderer, value, x, y, translucentText(color), scale, bold, shadow);
    }
 
    public static boolean scaleAt(double mx, double my, int dir) {
