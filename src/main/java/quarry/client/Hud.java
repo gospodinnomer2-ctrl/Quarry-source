@@ -103,12 +103,12 @@ public class Hud {
       // Layered translucent surfaces create a lightweight frosted-glass look
       // without an expensive full-screen blur pass.
       Ui.rrectLow(G, x - 2, y + 3, w + 4, h + 2, r + 2, 0x30000000);
-      Ui.rrect(G, x, y, w, h, r, 0xA80A1422);
-      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x82152232);
-      Ui.rrect(G, x + 2, y + 2, w - 4, Math.max(2, Math.min(8, h / 3)), Math.max(1, r - 2), 0x1EFFFFFF);
+      Ui.rrect(G, x, y, w, h, r, 0x557DB9D8);
+      Ui.rrect(G, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0xA80A1422);
+      Ui.rrect(G, x + 2, y + 2, w - 4, h - 4, Math.max(1, r - 2), 0x82152232);
+      Ui.rrect(G, x + 3, y + 3, w - 6, Math.max(2, Math.min(8, h / 3)), Math.max(1, r - 3), 0x1EFFFFFF);
       Ui.rrect(G, x + 5, y + 1, Math.max(1, w - 10), 1, 1, 0x38FFFFFF);
       Ui.rrect(G, x + 5, y + h - 2, Math.max(1, w - 10), 1, 1, 0x20FFFFFF);
-      Ui.rrect(G, x, y, w, h, r, 0x557DB9D8);
    }
 
    public static boolean scaleAt(double mx, double my, int dir) {
