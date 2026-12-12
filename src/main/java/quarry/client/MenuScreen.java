@@ -170,7 +170,7 @@ public class MenuScreen extends Screen {
 
          this.maxScroll = 0;
       } else {
-         List shown = new ArrayList<>();
+         List<String[]> shown = new ArrayList<>();
          String q = this.query.toLowerCase();
 
          for (String[] f : Config.FEATURES) {
@@ -336,7 +336,7 @@ public class MenuScreen extends Screen {
       if (feat == null) {
          this.settingsFor = null;
       } else {
-         List list = Config.SETTINGS.getOrDefault(this.settingsFor, List.of());
+         List<Config.Setting> list = Config.SETTINGS.getOrDefault(this.settingsFor, List.of());
          int ph = 46;
 
          for (Config.Setting s : list) {
